@@ -1,70 +1,337 @@
-# Mobile SDK
+#  Android Mobile SDK
 
-Easily integrate native, in-app mobile payments right into your Android or iOS app by using the Amazon Payment Services mobile SDK. <br>
+##  Before you start the integration
 
-When you integrate in-app payment processing your customers no longer need to follow the time-consuming and complex route of redirection to a mobile browser to pay.<br>
+Read through the following steps first to understand how the integration
+process works. This will help you to understand why these steps are
+required and why you need to follow a specific sequence.
 
-Our pre-packaged SDKs require less development effort and skills compared to custom-coding your own in-app payment experience.<br>
+**Step 1: Access your test account**
 
-<a style="color:rgb(0, 150, 57)" target="_blank" href="https://paymentservices.amazon.com/docs/EN/23b.html">Read more about our mobile SDKs and the mobile SDK integration workflow here.</a>
+You need to make sure that you have access to a test account with Amazon
+Payment Services. It is a full test environment that allows you to fully
+simulate transactions.
 
-## Download
-Get started by downloading the SDK for Android below. You can also download a comprehensive PDF integration guide for each environment.<br>
+**Step 2: Choose between a standardized or custom payment UI**
 
-<div style="width: 55%;background: #eef3f6; overflow: hidden; box-sizing: border-box; padding:2% 0 2% 2%;">
+The Amazon Payment Services Android SDK provides you with a standard
+payment UI that you can use to quickly integrate in-app payments. The
+standard UI offers limited customizability.
 
-<div style="width:50%; background: ; float:left;"class="download-container">
+Alternatively, you can choose to build your own payment UI using Amazon
+Payment Services Android SDK building blocks, we describe this in [the
+section on custom-coding a payment processing
+UI](#customizing-the-payment-ui).
 
-   <a style=" cursor: pointer; color: #10984B; font-size: 12px; font-weight:bold; text-shadow: 0px 1px 0px #fff; text-decoration: none;" href="lib/FORTSDKv1.8.zip">
-    <img style="float:left; margin-right: .5em;"width="32" src="images/android-logo.png" alt="" />
-    <span style="line-height: 225%;">Download SDK 1.8 for Android</span>
-   </a>
+**Step 3: Make sure that you are using the correct integration type**
 
-   <a style=" margin-top: 1.5em; display:block; cursor: pointer; color: #10984B; font-size: 12px; font-weight:bold; text-shadow: 0px 1px 0px #fff; text-decoration: none;" href='../../../pdf/Android_Merchant_Integration_Guide_v3.6.2.pdf' target="_blank">
-   <img style="float:left; margin-right: .5em;"width="32" src="images/book-icon.png" alt="" />
-    <span style="line-height: 225%;"> Android SDK Integration Guide</span>
-    </a>
-</div>
-<div style="width:50%; background: ;  float:left; class="download-container">
-</div>
+Prior to building the integration, you need to make sure that you are
+selecting and using the proper parameters in the API calls as per the
+required integration type. All the mandatory parameters are mentioned
+under every section in the API document
 
-</div>
+**Step 4: Install the Amazon Payment Services Android SDK in your development environment**
 
-## API authentication tokens for the Mobile SDK
-   A unique mobile SDK authentication token is required for every request sent to the SDK. You use the mobile SDK authentication token every time you process a payment operation through the mobile SDK.
+You need to add the repositories to your build file and add the SDK to
+your build.gradle, also setting the correct Android permissions.
 
-<aside class="notice">
-Note that a unique authentication token must be created for each transaction. Each authentication token has a limited lifespan of just one hour. The authentication token will expire after an hour if no new request is sent from the same device.
-</aside>
+**Step 5: Create a test transaction request**
 
-<aside class="notice">
-Creating and initiating a mobile SDK authentication token is the responsibility of your app.
-</aside>
+You need to create a test transaction request. Processing a valid API
+request depends on transaction parameters included, you need to check
+the documentation and read every parameter possible to reduce the errors
+in processing the transaction.
+
+**Step 6: Process a transaction response**
+
+After every payment, Amazon Payment Services returns the transaction
+response on the URL configured in your account under **Technical
+Settings**, **Channel Configuration**.
+
+For more details [check the transaction feedback
+instructions](#amazon-payment-services-android-sdk-transaction-feedback).
+You need to validate the response parameters returned on this URL by
+calculating the signature for the response parameters using the SHA
+response phrase configured in your account under security settings.
+
+**Step 7: Test and Go Live**
+
+You can use our test card numbers to test your integration and simulate
+your test cases. The Amazon Payment Services team may need to test your
+integration before going live to assure your application integration.
+
+## Mobile SDK transaction workflow
+
+Below, we describe the transaction workflow when you process a payment
+using the Amazon Payment Service Android Mobile SDK.
+
+1.  Your customer clicks on the Pay button in your app.
+
+2.  Your merchant system (back-end) generates a mobile SDK token using
+    the Amazon Payment Services API
+
+3.  Your app passes the parameters, including the SDK token, to the
+    Android mobile SDK
+
+4.  The Android mobile SDK starts a secure connection and sends the
+    transaction request to the Amazon Payment Services server to be
+    validated.
+
+5.  The Amazon Payment Services API validates the SDK token, device_ID
+    and other request parameters and returns the validation response to the
+    Android SDK.
+
+6.  Assuming validation is passed your merchant app displays a payment
+    page to the customer.
+
+7.  Your customer enters their payment details on the payment page in
+    the Android SDK prompt on their device.
+
+8.  The Amazon Payment Services Android SDK validates your customer's
+    details and sends a transaction (Authorization or Purchase) request
+    to the relevant payment processor and issuing bank.
+
+9.  The payment processor processes the transaction request and returns
+    a transaction response to the Android SDK
+
+10. The Amazon Payment Services Android SDK returns the transaction
+    response to your merchant app
+
+11. Your merchant app displays the response to your customer
+
+![transaction workflow](images/transaction-workflow.png)
+
+##  Installing the Mobile SDK
+
+These are the first steps you need to follow to integrate the Amazon
+Payment Services Android SDK into your Android application.
+
+### Installing the Android Mobile SDK
+
+You need to complete two steps to install the Amazon Payment Services
+Android SDK.
+
+**Step 1**
+
+First, you need to add the repository to your build file. Add it in your
+root build.gradle at the end of repositories:
 
 
-
-### SDK authentication token URLs
-
-   **Test Environment URL:**
-
-   https://sbpaymentservices.payfort.com/FortAPI/paymentApi
-
-
-   **Production Environment URL:**
-
-   https://paymentservices.payfort.com/FortAPI/paymentApi
+<div class="center-column"></div> 
+<pre>
+allprojects {
+  repositories {
+    ...
+    maven { url https://android-sdk.payfort.com }
+  }
+}
 
 
-
-### Parameters Submission Type
-
-    REST POST request using JSON.
+</pre>
 
 
+**Step 2**
 
-### SDK authentication token - request
+Add the Add fortSDK to your build.gradle dependencies using this code:
 
-**Include the following parameters in the request you will send to the Amazon Payment Services SDK:**
+<div class="center-column"></div> 
+<pre>
+apply plugin: 'com.android.application' 
+android { ... } 
+dependencies {
+  implementation("com.amazon:fortpayment:+:release@aar"){
+    transitive = true
+}  
+}
+
+</pre>
+
+### Setting Android OS permissions
+
+You need to set the following two permission so that the Android mobile
+SDK works properly:
+
+<div class="center-column"></div> 
+<pre>
+< uses-permission android:name="android.permission.INTERNET" />
+< uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+</pre>
+
+## Creating a mobile SDK token
+
+A mobile SDK authentication token is required to authenticate every
+request sent to the SDK. The token is also significant to process
+payment operations with Amazon Payment Services through our Android
+mobile SDK.
+
+To get started with our Android mobile SDK you must first establish the
+ability to generate a mobile SDK token.
+
+**NOTE: The creation and initiation of a mobile SDK token happens
+on your server -- your server must generate the token by sending a
+request to the Amazon Payment Services API.**
+
+**A unique authentication token must be created for each transaction. Each
+authentication token has a life-time of only one hour if no new request
+from the same device is sent.**
+
+
+### Android mobile SDK token URLs
+
+These are the URLs you need to use when you request a mobile SDK token
+for your Android app:
+
+**Test Environment URL**
+
+https://sbpaymentservices.payfort.com/FortAPI/paymentApi
+
+**Production Environment URL**
+
+https://paymentservices.payfort.com/FortAPI/paymentApi
+
+### Submitting token request parameters
+
+You need to submit parameters as a REST POST request using JSON. Below
+we list the range of parameters for the Android mobile SDK token
+request.
+
+#### Android Mobile SDK Token Request Parameters
+
+When you send your request for an Android mobile SDK token you must send
+the following parameters to Amazon Payment Services:
+
+
+Mobile SDK Token Request Parameters
+
+
+   (Please take a look at the ** Mobile SDK Token Request Example** on the right side of the page.)
+   > Mobile SDK Token Request Example
+
+```php
+error_reporting(E_ALL);
+ini_set('display_errors', '1');
+
+$url = 'https://sbpaymentservices.payfort.com/FortAPI/paymentApi';
+
+$arrData = array(
+'command' => 'SDK_TOKEN',
+'access_code' => 'zx0IPmPy5jp1vAz8Kpg7',
+'merchant_identifier' => 'CycHZxVj',
+'language' => 'en',
+'device_id'=> 'ffffffff-a9fa-0b44-7b27-29e70033c587',
+'signature' => '7cad05f0212ed933c9a5d5dffa31661acf2c827a'
+);
+
+
+$ch = curl_init( $url );
+# Setup request to send json via POST.
+$data = json_encode($arrData);
+curl_setopt( $ch, CURLOPT_POSTFIELDS, $data );
+curl_setopt( $ch, CURLOPT_HTTPHEADER, array('Content-Type:application/json'));
+# Return response instead of printing.
+curl_setopt( $ch, CURLOPT_RETURNTRANSFER, true );
+# Send request.
+$result = curl_exec($ch);
+curl_close($ch);
+# Print response.
+echo "<pre>$result</pre>";
+
+```
+
+```shell
+curl -H "Content-Type: application/json" -d
+'{"command":"SDK_TOKEN","language":"en","access_code":"zx0IPmPy5jp1vAz8Kpg7","merchant_identifier":"CycHZxVj",,"language":"en","device_id":"ffffffff-a9fa-0b44-7b27-29e70033c587",
+"signature":"7cad05f0212ed933c9a5d5dffa31661acf2c827a"}'
+https://sbpaymentservices.payfort.com/FortAPI/paymentApi
+
+```
+
+```python
+import urllib
+import urllib2
+import json
+
+url = 'https://sbpaymentservices.payfort.com/FortAPI/paymentApi';
+arrData = {
+'command' : 'SDK_TOKEN',
+'access_code' : 'zx0IPmPy5jp1vAz8Kpg7',
+'merchant_identifier' : 'CycHZxVj',
+'language' : 'en',
+'device_id': 'ffffffff-a9fa-0b44-7b27-29e70033c587',
+'signature' : '7cad05f0212ed933c9a5d5dffa31661acf2c827a',
+};
+
+values = json.dumps(arrData)
+data = urllib.urlencode(values)
+req = urllib2.Request(url, data)
+response = urllib2.urlopen(req)
+page = response.read()
+print page + '\n\n'
+
+```
+
+```java
+String jsonRequestString = "{\"command\" : \"SDK_TOKEN\" , "
+       +"\"access_code\" : \"zx0IPmPy5jp1vAz8Kpg7\", "
+       +"\"merchant_identifier\" : \"CycHZxVj\", "
+       + "\"language\" : \"en\","
+       + "\"device_id\"\"ffffffff-a9fa-0b44-7b27-29e70033c587\", "
+       + "\"signature\" : \"7cad05f0212ed933c9a5d5dffa31661acf2c827a\"}";
+
+// Define and Initialize HttpClient
+HttpClient httpClient = HttpClientBuilder.create().build();
+// Intialize HttpPOST with FORT Payment services URL
+HttpPost request = new HttpPost("https://sbpaymentservices.payfort.com/FortAPI/paymentApi");
+// Setup Http POST entity with JSON String
+StringEntity params = new StringEntity(jsonRequestString);
+// Setup request type as JSON
+request.addHeader("content-type", "application/json");
+request.setEntity(params);
+// Post request to FORT
+HttpResponse response = httpClient.execute(request);
+// Read response using StringBuilder
+StringBuilder sb = new StringBuilder();
+BufferedReader reader = new BufferedReader(new InputStreamReader(
+   response.getEntity().getContent()), 65728);
+String line = null;
+while ((line = reader.readLine()) != null) {
+ sb.append(line);
+}
+// Print response
+System.out.println(sb.toString());
+
+```
+
+```ruby
+require 'json'
+require 'net/http'
+require 'net/https'
+require 'uri'
+require 'openssl'
+
+arrData = {
+'command' => 'SDK_TOKEN',
+'access_code' => 'zx0IPmPy5jp1vAz8Kpg7',
+'merchant_identifier' => 'CycHZxVj',
+'language' => 'en',
+'device_id'=> 'ffffffff-a9fa-0b44-7b27-29e70033c587',
+'signature' => '7cad05f0212ed933c9a5d5dffa31661acf2c827a'
+};
+
+arrData = arrData.to_json
+uri = URI.parse("https://sbpaymentservices.payfort.com/FortAPI/paymentApi")
+http = Net::HTTP.new(uri.host, uri.port)
+http.use_ssl = true
+http.verify_mode = OpenSSL::SSL::VERIFY_NONE
+request = Net::HTTP::Post.new("/v1.1/auth")
+request.add_field('Content-Type', 'application/json')
+request.body = arrData
+response = http.request(request)
+
+```
+
+
 
 ATTRIBUTES     | Description
 -------------- | ---------
@@ -75,10 +342,15 @@ ATTRIBUTES     | Description
 **device_id** <br> Alphanumeric <br> Mandatory <br> Max: 100   | A unique device identifier. <br> Example: ffffffff-a9fa-0b44-7b27-29e70033c587 <br> Special characters: -  |
 **signature** <br> Alphanumeric <br> Mandatory <br> Max: 200   | A string hashed using the Secure Hash Algorithm. Please refer to section <a style="color:rgb(0, 150, 57)" href="#signature" target='_blank'>Signature</a> <br> Example: 7cad05f0212ed933c9a5d5dffa31661acf2c827a |
 
+**NOTE: device_id is a value to be generated from the UUID Class
+Reference, you can generate this parameter by using the following
+command: FortSdk.getDeviceId(appContext)**
 
-### SDK authentication token - response
 
-**The following parameters will be returned in the Amazon Payment Services SDK response:**
+#### Android Mobile SDK Token Response Parameters
+
+These parameters will be returned in the Amazon Payment Services
+response:
 
 ATTRIBUTES     | Description
 -------------- | ---------
@@ -93,206 +365,101 @@ ATTRIBUTES     | Description
 **response_code** <br> Numeric <br> Max: 5   | Response Code carries the value of our system's response. *The code consists of five digits, the first 2 digits represent the response <a style="color:rgb(0, 150, 57)" href="#statuses" target='_blank'>status</a>, and the last 3 digits represent the response <a style="color:rgb(0, 150, 57)" href="#messages" target='_blank'>messages</a>. <br> Example: 20064 |
 **status** <br> Numeric <br> Max: 2   | A two-digit numeric value that indicates the status of the transaction. <br> Possible/ expected values: Please refer to section <a style="color:rgb(0, 150, 57)" href="#statuses" target='_blank'>statuses</a>  |
 
+**NOTE: Every parameter the merchant sends in the request should
+be received by the merchant in the response - even the optional
+parameters.**
 
-<aside class="notice">
-Remember - Every parameter the Merchant sends in the Request should be received by the Merchant in the Response -even the optional ones-.
-</aside>
+##  Processing transactions with the Android SDK
 
+In this section we outline how you process a transaction using the
+Android mobile SDK. Your first step is to create a mobile SDK token as
+described above.
 
+### Two routes for in-app payment processing
 
-## Integrating the Android SDK
-   To process a transaction using the Android mobile SDK, you must create a mobile SDK authentication token. Please refer to the section <a style="color:rgb(0, 150, 57)" href="#api-authentication-tokens-for-the-mobile-sdk" target='_blank'>Create a mobile SDK authentication token</a>. Next, proceed through the following sections.
+As a merchant you have two ways in which you can process payments using
+the Amazon Payment Services Android mobile SDK.
 
+1.  **Standard payment processing UI**
 
-###	Important facts about the Android SDK
+    You can use the standard Amazon Payment Services Android SDK
+    interface to display a standard payment UI screen. This option is
+    customizable in two ways -- you can hide the loading screen, and
+    some of the UI elements can be customized. We address standard UI
+    customization options [in this
+    section](#amazon-payment-services-android-sdk-transaction-feedback).
 
-The Amazon Payment Services Android SDK supports devices running Android 4.1.x and later (API level 16). In other words, Android Ice Cream Sandwich or higher is supported. This release supports Android Pie API 28. The mobile SDK supports both English and Arabic.<br>
+2.  **Custom payment processing UI**
 
-Portrait orientation is the only supported screen orientation. The Amazon Payment Services Android mobile SDK does not support landscape orientation.<br>
+    Alternatively, you can choose to build your own payment processing
+    UI by custom-coding an in-app payment processing feature. With this
+    mobile SDK feature we allow Amazon Payment Services merchants to
+    integrate and implement a native app checkout experience without
+    displaying a default payment screen.
+    
+    Using this integration method your customers can securely enter
+    their payment card details on a fully customized merchant checkout
+    landing page using the your customized payment UI.
+    
+    The Amazon Payment Services Android SDK provides key building blocks
+    including payment card input fields and an action pay button that
+    you can encapsulate inside the checkout landing page and to provide
+    your own inline customer experience.
+    
+    Amazon Payment Services' SDK card input fields will securely
+    transmit the completed payment card data to Amazon Payment Services
+    APIs for processing and to complete the transaction placement.
+    
+    Read more about a customized payment processing UI [in this
+    section](#customizing-the-payment-ui).
 
-Note that the Android mobile SDK does not offer the same range of payment options as our web-based integration routes. This version of the Android mobile SDK can only process payments made with ordinary debit or credit cards. The supported payment card payment options are Visa, Mastercard, American Express, Mada, and Meeza.<br>
+### Standard checkout implementation
 
-<a style="color:rgb(0, 150, 57)" target="_blank" href="https://paymentservices.amazon.com/docs/EN/23c.html">You can read more about the Android SDK here.</a>
+1:  **Define a Callback Manager**
 
-### IDE Configurations
-**To start using the Android mobile SDK, do the following:**
+Define and initialize an instance of the FortCallBackManager in your
+activity as follows:
 
-**1.** Extract this <a style="color:rgb(0, 150, 57)" href="lib/FORTSDKv1.8.zip" target='_blank'>folder</a>. <br>
-**2.** Download the SDK for Android.<br>
-**3.** Unzip the downloaded Android SDK.<br>
-**4.** The folder content is as follows: <br>
-
-&nbsp;&nbsp;&nbsp;* Dependencies folder which includes:<br>
-     &nbsp;&nbsp;&nbsp;&nbsp; - Eclipse folder: <br>
-      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;	**a.**  	.jar files for the SDK dependencies. <br>
-      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;	**b.**  	LINKS_README text file that contains a list for sources of the above jars and a <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;list of required libraries to be added as dependencies <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;as well (Manual configuration). <br>
-     &nbsp;&nbsp;&nbsp;&nbsp; - AndroidStudio_gradle text file; add the compile command for what your project <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;does not include.
-
-&nbsp;&nbsp;&nbsp;* Res folder which includes: <br>
-     &nbsp;&nbsp;&nbsp;&nbsp;	-  	Layout <br>
-     &nbsp;&nbsp;&nbsp;&nbsp;	-  	Layout-ar <br>
-&nbsp;&nbsp;&nbsp;* FORTSDKv1.6.1.aar-release.
-
-
-<aside class="notice">
-Remember - Please make sure to follow our notes based on the IDE you are using. The steps are different for Android Studio and for Eclipse.
-</aside>
-
-<label class="section-header">Android Studio</label>
-**To continue the integration, please proceed with the following steps:**<br>
-**1.**	Go to File → New → New Module.<br>
-**2.**	Select "Import .JAR/.AAR Package" and click next.<br>
-**3.**	Enter the path to .aar file and click finish.<br>
-**4.** Browse to the dependencies folder and open the “AndroidStudio_gradle” text file.<br>
-**5.** Copy and paste the implementation/ api lines that are NOT already supported in your dependency block. (All listed dependencies are &nbsp; required).<br>
-**6.** Click the "Sync the project with gradle files" button.<br>
-**7.** Clean the project.<br>
-**8.** The SDK is now ready for your use.<br>
-
-<label class="section-header">Eclipse</label>
-**The integration will include two main steps. For the first step, you need to create a library project by following the below steps:** <br>
-**1.** Create a new project (from this time it's called “library project”) in your workspace.<br>
-**2.** Do not forget to mark it as library. <br>
-**3.** Clear the src folder of the library project. <br>
-**4.** Unzip the .aar file. You can rename it to zip and then unzip it or use any tool. <br>
-**5.** Copy the classes.jar file to libs folder on the library project. <br>
-**6.** Replace the res folder on library project with the res folder of the .aar file. <br>
-<br>
-<br>
-
-**The project you have created contains almost everything you need. Now let’s start configuring your project to reference this library project by following the below points:** <br>
-**1.** In the target project, use the library created in step one (mentioned above) as a dependency. <br>
-**2.** Open the AndroidManifest.xml file inside .aar file and make sure to copy everything it takes (permissions, activities,  services, receivers ...) in the AndroidManifest.xml file of the target project. <br>
-**3.** Copy the entire contents (if any) inside the assets folder of the .aar file to the assets folder of the target project. <br>
-**4.** Copy the entire contents (if any) inside the libs folder of the .aar file to the libs folder of the target project. <br>
-**5.** Open the dependencies file → Eclipse, then copy all .jar files and add them to the libs folder of the target project. <br>
-**6.** Check if your target project has the project dependencies included in the LINKS_README text file under the LINKS_README  text file under the libraries (Projects/aar). Otherwise use the links included in the previously mentioned file and add them as a dependency project on your target project. <br>
-**7.** Clean and rebuild your target project. <br>
-
-
-### OS Permissions
-   The Android mobile SDK requires the following permissions to work properly:
-
-
-<aside style="background-color:#d8e0e5;background:#d8e0e5 none repeat scroll 0 0">
-
-&lt;uses-permission android:name=&quot;android.permission.INTERNET&quot;/&gt;<br>
-&lt;uses-permission android:name=&quot;android.permission.ACCESS_NETWORK_STATE&quot;/&gt;<br>
-
-</aside>
-
-###  Using the Android Mobile SDK
-<label class="section-header">Collect the Android Mobile SDK Request</label>
-     Please take a look at the **Java model/bean of the Android Mobile SDK request** on the right side of the page.
-
-**The following are the Mobile SDK Call Parameters:**
-
-
-
-```java
-// FORT Mobile SDK request
-
-public class FortRequest implements Serializable{
-private Map<String, Object> requestMap;
-private boolean showResponsePage;
-public Map<String, Object> getRequestMap() {
-   return requestMap;
-}
-public void setRequestMap(Map<String, Object> requestMap) {
-  this.requestMap = requestMap;
-}
-public boolean isShowResponsePage() {
-  return showResponsePage;
-}
-public void setShowResponsePage(boolean showResponsePage) {
-  this.showResponsePage = showResponsePage;
-}
-}
-```
-
-
-   * The “requestMap” must contain all the parameters of the order/ transaction.
-   * “showResponsePage” is the Boolean field where you can determine if you want the Amazon Payment Services response page to be displayed or not.
-
-
-<label class="section-header">Define a Callback Manager</label>
-     Define and initialize an instance of the **FortCallBackManager** in your activity as appears on the right side of the page (Java section):
-
-
-
-
-```java
-// FORT Callback Manager Instance
-
-private FortCallBackManager fortCallback = null;
-fortCallback = FortCallback.Factory.create();
-
-```
-
-
-<label class="section-header">Attach the Callback to the Activity</label>
-    You need to add the statement that appears on the right side of the page (Java section) to the **onActivityResult** function.
-
-
-
-```java
-//Callback Statement
+<div class="center-column"></div> 
+<pre>
+private FortCallBackManager fortCallback= null;
 @Override
-protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-super.onActivityResult(requestCode, resultCode, data);
-fortCallback.onActivityResult(requestCode,resultCode,data);
+protected void onCreate(Bundle savedInstanceState) {
+    super.onCreate(savedInstanceState);
+    if (fortCallback == null)
+        fortCallback = FortCallback.Factory.create();
 }
 
-```
+</pre>
 
+2: **Attach the Callback to the Activity**
 
+You need to add the following statement to the onActivityResult function
+as follows:
 
-
-<label class="section-header">Call the Android Mobile SDK</label>
-    For every transaction that needs to be processed, do the call that appears on the right side of the page and handle the callback methods according to your business flow.<br>
-
-
-
-```java
-//FORT Mobile SDK Call
-FortSdk.getInstance().registerCallback(this,fortRequest,5, fortCallback, showLoading, new FortInterfaces.OnTnxProcessed() {
-@Override
-public void onCancel(Map<String, Object> requestParamsMap,Map<String, Object> responseMap) {
-        //TODO: handle me
-    }
-@Override
-public void onSuccess(Map<String, Object> requestParamsMap, Map<String, Object> fortResponseMap) {
-        //TODO: handle me
-    }
-@Override
-public void onFailure(Map<String, Object> requestParamsMap, Map<String, Object> fortResponseMap) {
-        //TODO: handle me
-    }
-@Override
-public void onSuccess(Map<String, Object> requestParamsMap, Map<String, Object> fortResponseMap) {
-       //TODO: handle me
+<div class="center-column"></div> 
+<pre>
+@Override protected void onActivityResult(int requestCode, int resultCode, Intent  data){  
+super.onActivityResult(requestCode, resultCode,  data); fortCallback.onActivityResult(requestCode,resultCode,data);
 }
-});
+</pre>
 
-```  
+3:  **Call the Android Mobile SDK and Collecting the Android SDK
+    request**
 
-The Android Mobile SDK call registers a new callback for a new request. The **registerCallBack** requires the inputs found on the right side of the page (Java section).<br>
+The below code registers a new callback for a new request. The
+registerCallBack requires the following inputs:
 
+<div class="center-column"></div> 
+<pre>
+public void registerCallback(
+        Activity context, final FortRequest fortRequest, String
+        environment, final int requestCode, final FortCallBackManager callbackManager, boolean   showLoading, final
+        FortInterfaces.OnTnxProcessed callback)
 
-```java
-//The registerCallBack Request
-  public void registerCallback(
-  Activity context,
-  final FortRequest fortRequest,
-  String environment,
-  final int requestCode,
-  final FortCallBackManager callbackManager,
-  boolean showLoading,
-  final FortInterfaces.OnTnxProcessed callback)
+</pre>
 
-```
-
-
+Below is a description for each parameter:
 
 Parameter     | Description
 -------------- | ---------
@@ -305,81 +472,255 @@ Parameter     | Description
 **callback** | A transaction callback listener that overrides the following three callback options: </br> **- onCancel():** called when the user cancels the payment by clicking the back button. </br> **- onSuccess():** called when the transaction is processed successfully. </br> **- onFailure():** called when the transaction is failed.  |
 
 
-
-<label class="section-header">Android Mobile SDK Device ID Value</label>
-    Please Make sure to use the FortSDK function found on the right side of the page (Java section) to generate the device_id parameter value that must be used for creating the sdk_token from your business security server.
+The Java model/ bean of the Android Mobile SDK request is as follows:
 
 
-```java
-//FortSDK function
-String device_id = FortSdk.getDeviceId(this);
+<div class="center-column"></div> 
+<pre>
+public class FortRequest implements Serializable {
+    private Map<String, Object> requestMap;
+    private boolean showResponsePage;
+
+    public Map<String, Object> getRequestMap() {
+        return
+                requestMap;
+    }
+
+    public void setRequestMap(Map<String, Object> requestMap) {
+        this.requestMap = requestMap;
+    }
+
+    public boolean isShowResponsePage() {
+        return showResponsePage;
+    }
+
+    public void setShowResponsePage(boolean showResponsePage) {
+        this.showResponsePage = showResponsePage;
+    }
+}
+
+</pre>
+
+</br>
+**NOTE: You can choose to display the Amazon Payment Services response page by passing "showResponsePage" value as "True".**
+
+**The “requestMap” must contain all the Amazon Payment Services parameters for the order/ transaction. (Detailed information can be found in our Amazon Payment Services Merchant Integration Guide).**
+
+**Example:**
+
+
+
+<div class="center-column"></div> 
+<pre>
+private Map<String, Object> collectRequestMap(String sdkToken) {
+        Map<String, Object> requestMap = new HashMap<>();
+        requestMap.put("command", "PURCHASE");
+        requestMap.put("customer_email", "Sam@gmail.com");
+        requestMap.put("currency", "SAR");
+        requestMap.put("amount", "100");
+        requestMap.put("language", "en");
+        requestMap.put("merchant_reference", "merchant_reference ");
+   
+        requestMap.put("sdk_token", sdkToken);
+        return requestMap;
+    }
+</pre>
+
+
+
+4.  **Initiate a checkout request:**
+
+For every transaction that needs to be processed, do the following call
+and handle the callback methods upon your business flow:
+
+Example for register callback:
+
+<div class="center-column"></div> 
+<pre>
+FortSdk.getInstance().registerCallback(this,fortRequest,5,fortCallback, showLoading,new
+    FortInterfaces.OnTnxProcessed() {
+    @Override public void onCancel (Map < String, Object > requestParamsMap, Map < String, Object > responseMap)
+    {       
+    }
+
+    @Override public void onSuccess (Map < String, Object > requestParamsMap, Map < String, Object > fortResponseMap)
+    {
+    }
+
+    @Override public void onFailure (Map < String, Object > requestParamsMap, Map < String, Object > fortResponseMap)
+    {    
+    } 
+}
+
+</pre>
+
+
+### Android Mobile SDK Device ID Value
+
+Please make sure to use the following Android SDK function to generate
+the device_id parameter value that must be used for creating the
+sdk_token from your business security server:
+
+ <div class="center-column"></div> 
+ <pre>
+  **String device_id = FortSdk.getDeviceId(this);**
+  </pre>
+
+### Android mobile SDK parameters
+
+
+### Request parameters
+
+This is a list of the parameters you need to send when you send a
+request to the Android SDK.
+
+```php
+error_reporting(E_ALL);
+ini_set('display_errors', '1');
+
+$url = 'https://sbpaymentservices.payfort.com/FortAPI/paymentApi';
+
+$arrData = array(
+'command' => 'PURCHASE',
+'access_code' => 'zx0IPmPy5jp1vAz8Kpg7',
+'merchant_identifier' => 'CycHZxVj',
+'merchant_reference' => 'XYZ9239-yu898',
+'language' => 'en',
+'signature' => '7cad05f0212ed933c9a5d5dffa31661acf2c827a',
+'order_description' => 'iPhone 6-S',
+'customer_email' => 'test@payfort.com',
+'token_name' => '7288fc8155014c57ad809d8e9574575e',
+'sdk_token' => 'Dwp78q3'
+
+);
+
+
+$ch = curl_init( $url );
+# Setup request to send json via POST.
+$data = json_encode($arrData);
+curl_setopt( $ch, CURLOPT_POSTFIELDS, $data );
+curl_setopt( $ch, CURLOPT_HTTPHEADER, array('Content-Type:application/json'));
+# Return response instead of printing.
+curl_setopt( $ch, CURLOPT_RETURNTRANSFER, true );
+# Send request.
+$result = curl_exec($ch);
+curl_close($ch);
+# Print response.
+echo "<pre>$result</pre>";
 
 ```
-<aside class="notice">
-Remember - The Merchant can choose to display the response page by passing "showResponsePage" value as "True".
-</aside>
+
+```python
+import urllib
+import urllib2
+import json
+
+url = 'https://sbpaymentservices.payfort.com/FortAPI/paymentApi';
+arrData = {
+'command':'PURCHASE',
+'access_code':'zx0IPmPy5jp1vAz8Kpg7',
+'merchant_identifier':'CycHZxVj',
+'merchant_reference':'XYZ9239-yu898',
+'language':'en',
+'signature':'7cad05f0212ed933c9a5d5dffa31661acf2c827a',
+'order_description':'iPhone 6-S',
+'customer_email':'test@payfort.com',
+'token_name' : '7288fc8155014c57ad809d8e9574575e',
+'sdk_token' : 'Dwp78q3'
+
+};
+
+values = json.dumps(arrData)
+data = urllib.urlencode(values)
+req = urllib2.Request(url, data)
+response = urllib2.urlopen(req)
+page = response.read()
+print page + '\n\n'
+```
+
+```ruby
+require 'json'
+require 'net/http'
+require 'net/https'
+require 'uri'
+require 'openssl'
+
+arrData = {
+'command' => 'PURCHASE',
+'access_code' => 'zx0IPmPy5jp1vAz8Kpg7',
+'merchant_identifier' => 'CycHZxVj',
+'merchant_reference' => 'XYZ9239-yu898',
+'language' => 'en',
+'signature' => '7cad05f0212ed933c9a5d5dffa31661acf2c827a',
+'order_description' => 'iPhone 6-S',
+'customer_email => 'test@payfort.com',
+'token_name' => '7288fc8155014c57ad809d8e9574575e',
+'sdk_token' => 'Dwp78q3'
+
+};
+
+arrData = arrData.to_json
+uri = URI.parse("https://sbpaymentservices.payfort.com/FortAPI/paymentApi")
+http = Net::HTTP.new(uri.host, uri.port)
+http.use_ssl = true
+http.verify_mode = OpenSSL::SSL::VERIFY_NONE
+request = Net::HTTP::Post.new("/v1.1/auth")
+request.add_field('Content-Type', 'application/json')
+request.body = arrData
+response = http.request(request)
+```
+
+```java
+String jsonRequestString = "{\n    \"command\": \"PURCHASE\",\n    \"access_code\": \"{{access_code}}\",\n    \"merchant_identifier\": \"{{merchant_identifier}}\",\n    \"merchant_reference\": \"test-10052\",\n    \"amount\": \"20000\",\n    \"currency\": \"AED\",\n    \"language\": \"en\",\n    \"customer_email\": \"test@payfort.com\",\n    \"signature\": \"fb466699104651adb8c3eace5a3d8ea8e2dbd4739330b7379a6ece4956bed14b\",\n    \"token_name\": \"7288fc8155014c57ad809d8e9574575e\",\n“sdk_token” : “Dwp78q3”\n\n
+ }";
+
+// Define and Initialize HttpClient
+HttpClient httpClient = HttpClientBuilder.create().build();
+// Intialize HttpPOST with FORT Payment services URL
+HttpPost request = new HttpPost("https://sbpaymentservices.payfort.com/FortAPI/paymentApi");
+// Setup Http POST entity with JSON String
+StringEntity params = new StringEntity(jsonRequestString);
+// Setup request type as JSON
+request.addHeader("content-type", "application/json");
+request.setEntity(params);
+// Post request to FORT
+HttpResponse response = httpClient.execute(request);
+// Read response using StringBuilder
+StringBuilder sb = new StringBuilder();
+BufferedReader reader = new BufferedReader(new InputStreamReader(
+  response.getEntity().getContent()), 65728);
+String line = null;
+while ((line = reader.readLine()) != null) {
+sb.append(line);
+}
+// Print response
+System.out.println(sb.toString());
+
+```
+
+```shell
+{
+    "command": "PURCHASE",
+    "access_code": "{{access_code}}",
+    "merchant_identifier": "{{merchant_identifier}}",
+    "merchant_reference": "test-10052",
+    "amount": "20000",
+    "currency": "AED",
+    "language": "en",
+    "customer_email": "test@payfort.com",
+    "signature": "fb466699104651adb8c3eace5a3d8ea8e2dbd4739330b7379a6ece4956bed14b",
+    "token_name": "7288fc8155014c57ad809d8e9574575e",
+    "sdk_token" : “Dwp78q3”
+
+}
 
 
+```
 
-<label class="section-header">Customizing the Mobile SDK Payment Layout</label>
-
-**We provide you with the res folder that includes the source code of the pages in order to customize the design, themes, etc. You can customize both English and Arabic layouts as needed. However, please take the following tips into consideration:** </br>
-
-&nbsp;**1.** Don’t change the layout name because it's considered an override process. </br>
-&nbsp;**2.** Make sure to use all the views that has the ID property in order to avoid the NullPointerException. </br>
-&nbsp;**3.** Redesign the view for portrait orientation. Note that Landscape orientation isn't supported. </br>
-&nbsp;**4.** You can support as much layout densities as you want. </br>
-&nbsp;**5.** Don’t forget to redesign the layout-ar file too (right-to-left). </br>
-&nbsp;**6.** Don’t change, rename, or remove onClick functions. </br>
-
-￼
-**Our Mobile SDK v 1.6 consists one of the following three main activities design:** </br>
-&nbsp;&nbsp;		* activity_cc_payment.xml </br>
-&nbsp;&nbsp;		* activity_cc_response.xml </br>
-&nbsp;&nbsp;		* activity_init_secure_conn </br>
-
-Every file is available for both English and Arabic alignments; layout and layout-ar.
-
-<aside class="notice">
-Remember - The files <u>Hierarchy</u> and <u>Content</u> might change in our SDK’s future versions.
-</aside>
-
-**Design Customization Codes:**<br>
-The following code was used to customize the way the "Amount" is displayed in the **Standard** Mobile SDK Payment Page:
-
-<aside style="background-color:#d8e0e5;background:#d8e0e5 none repeat scroll 0 0">
-&lt;TextView<br/>    android:id=&quot;@+id/amountTV&quot;<br/>    android:layout_width=&quot;match_parent&quot;<br/>    android:layout_height=&quot;@dimen/pf_payment_type_header_height&quot;<br/>    android:background=&quot;@color/pf_light_gray&quot;<br/>    android:gravity=&quot;center_horizontal|center_vertical&quot;<br/>    android:textColor=&quot;@android:color/black&quot;<br/>    android:textSize=&quot;@dimen/pf_15_txt_size&quot; /&gt;<br/>
-</aside>
-
-The following code was used to customize the way the "Amount" is displayed in the **Customized** Mobile SDK Payment Page:
-
-<aside style="background-color:#d8e0e5;background:#d8e0e5 none repeat scroll 0 0">
-&lt;LinearLayout<br/>    android:layout_width=&quot;match_parent&quot;<br/>    android:layout_height=&quot;wrap_content&quot;<br/>    android:orientation=&quot;horizontal&quot;<br/>    android:padding=&quot;10dp&quot;<br/>    android:background=&quot;@android:color/white&quot;&gt;<br/><br/>&lt;ImageView<br/>        android:layout_width=&quot;40dp&quot;<br/>        android:layout_height=&quot;40dp&quot;<br/>        android:src=&quot;@drawable/merchant_logo&quot;/&gt;<br/><br/>&lt;TextView<br/>        android:fontFamily=&quot;sans-serif-medium&quot;<br/>        android:text=&quot;Merchant name&quot;<br/>        android:layout_margin=&quot;10dp&quot;<br/>        android:textColor=&quot;@android:color/holo_blue_dark&quot;<br/>        android:layout_width=&quot;wrap_content&quot;<br/>        android:layout_gravity=&quot;center_vertical&quot;<br/>        android:layout_height=&quot;wrap_content&quot;<br/>        android:src=&quot;@drawable/merchant_logo&quot;/&gt;<br/><br/>&lt;TextView<br/>        android:id=&quot;@+id/amountTV&quot;<br/>        android:layout_width=&quot;match_parent&quot;<br/>        android:layout_height=&quot;@dimen/pf_payment_type_header_height&quot;<br/>        android:gravity=&quot;right|center_vertical&quot;<br/>        android:textColor=&quot;@android:color/black&quot;<br/>        android:text=&quot;100 UDS&quot;<br/>        android:textSize=&quot;@dimen/pf_15_txt_size&quot; /&gt;<br/><br/>&lt;/LinearLayout&gt;<br/>
-</aside>
-
-- As appears in the previous codes, elements with IDs haven't been changed in type or removed. For example: android:id="@+id/amountTV".
-- We were able to add static elements such as: **ImageView** element that contains the Merchant's logo, and **TextView** that contains the Merchant's name. <br>
-- To sum up, you can add any static elements or redesign the view, while keeping the views' elements used in the Standard layout that hold IDs.<br>
-
-<aside class="notice">
-Remember - <br>
- - Make sure to retest your custom design, for example, by showing the error messages on fields and applying the changes to the Arabic layout. (Refer to the points mentioned under the <b>Customizing the Mobile SDK Payment Layout</b> section).<br>
-<br>
-- The customized XML file should be added to the layout file in the target project (Merchant Application) to override the SDK file.
-</aside>
-
-
-### SDK Operations
-
-The **Android Mobile SDK** allows the Merchant's application to process Authorization and Purchase operations.
-
-<label class="section-header">Operations Request</label>
-
-**Include the following parameters in the Request you will send to the Android SDK:**
 
 ATTRIBUTES     | Description
 -------------- | ---------
-**command** <br> Alpha <br> Mandatory <br> max: 20 | Command. <br> Possible/ expected values: AUTHORIZATION, PURCHASE |
+**command** <br> Alpha <br> Mandatory <br> max: 20 | Command. <br> Possible/ expected values: AUTHORIZATION, PURCHASE. <br> Please refer to this <a style="color:rgb(0, 150, 57)" href="#difference-between-authorization-and-purchase">section<a> to know more about the differences. |
 **merchant_reference** <br> Alphanumeric <br> Mandatory <br> Max: 40   | The Merchant’s unique order number. <br> Example: XYZ9239-yu898 <br> Special characters: - _ .|
 **amount** <br> Numeric <br> Mandatory <br> Max: 10   | The transaction's amount. *Each currency has predefined allowed decimal points that should be taken into consideration when sending the amount. <br> Example: 10000 |
 **currency** <br> Alpha <br> Mandatory <br> Max: 3   | The currency of the transaction’s amount in ISO code 3. <br> Example: AED |
@@ -400,26 +741,55 @@ ATTRIBUTES     | Description
 **merchant_extra3** <br> Alphanumeric <br> Optional <br> Max: 250   | Extra data sent by merchant. Will be received and sent back as received. Will not be displayed in any report. <br> Example: JohnSmith <br> Special characters: . ; / _ - , <code> ' </code> @|
 **merchant_extra4** <br> Alphanumeric <br> Optional <br> Max: 250   | Extra data sent by merchant. Will be received and sent back as received. Will not be displayed in any report. <br> Example: JohnSmith <br> Special characters: . ; / _ - , <code> ' </code> @|
 **merchant_extra5** <br> Alphanumeric <br> Optional <br> Max: 250   | Extra data sent by merchant. Will be received and sent back as received. Will not be displayed in any report. <br> Example: JohnSmith <br> Special characters: . ; / _ - , <code> ' </code> @|
+**billing_stateProvince** <br> Alphanumeric <br> Optional <br> max: 20 | The state or province of the address.<br>Reference: <a style="color:rgb(0, 150, 57)" href='https://en.wikipedia.org/wiki/ISO_3166-2' target="_blank">ISO_3166-2</a>  <br>Example1: AMMAN <br>Example2: TALFILAH
+**billing_provinceCode** <br> Alphanumeric <br> Optional <br> max: 3 | The three character ISO 3166-2 country subdivision code for the state or province of the address. Providing this field might improve your payer experience for 3-D Secure payer authentication.<br>Reference: <a style="color:rgb(0, 150, 57)" href='https://en.wikipedia.org/wiki/ISO_3166-2' target="_blank">ISO_3166-2</a>  <br>Example1: AM <br>Example2: AT
+**billing_street** <br> Alphanumeric <br> Optional <br> max: 100 | The first line of the address. For example, this may be the street name and number, or the Post Office Box details.
+**billing_street2** <br> Alphanumeric <br> Optional <br> max: 100 | The second line of the address (if provided).
+**billing_postcode** <br> Alphanumeric <br> Optional <br> max: 10 | The post code or zip code of the address.
+**billing_country** <br> Alphanumeric <br> Optional <br> min:3, max: 3 | The 3 letter ISO standard Alphanumeric country code of the address.
+**billing_company** <br> Alphanumeric <br> Optional <br> max: 100 | The name of the company associated with this address.
+**billing_city** <br> Alphanumeric <br> Optional <br> max: 100 | The city portion of the address.
+**shipping_stateProvince** <br> Alphanumeric <br> Optional <br> max: 20 | The state or province of the address.
+**shipping_provinceCode** <br> Alphanumeric <br> Optional <br> max: 3 | The three character ISO 3166-2 country subdivision code for the state or province of the address. Providing this field might improve your payer experience for 3-D Secure payer authentication.
+**shipping_street** <br> Alphanumeric <br> Optional <br> max: 100 | The first line of the address. For example, this may be the street name and number, or the Post Office Box details.
+**shipping_street2** <br> Alphanumeric <br> Optional <br> max: 100 | The second line of the address (if provided).
+**shipping_source** <br> Alphanumeric <br> Optional <br> | How you obtained the shipping address. <br> Possible/ expected values: NEW_ADDRESS, ADDRESS_ON_FILE <br> |
+**shipping_sameAsBilling** <br> Alphanumeric <br> Optional <br> | Indicates whether the shipping address provided is the same as the payer's billing address. Provide this value if you are not providing the full shipping and billing addresses, but you can affirm that they are the same or different. <br> Possible/ expected values: DIFFERENT, SAME, UNKNOWN <br> |
+**shipping_postcode** <br> Alphanumeric <br> Optional <br> max: 10 | The post code or zip code of the address.
+**shipping_country** <br> Alphanumeric <br> Optional <br> min:3, max: 3 | The 3 letter ISO standard Alphanumeric country code of the address.
+**shipping_company** <br> Alphanumeric <br> Optional <br> max: 100 | The name of the company associated with this address.
+**shipping_city** <br> Alphanumeric <br> Optional <br> max: 100 | The city portion of the address.
+**agreement_id** <br> Alphanumeric <br> Optional <br> max: 100 | identifier for the agreement with the payer to process payments to be used in recurring payments<br><b>( Required for MADA )</b>
+**recurring_mode** <br> Alphanumeric <br> Optional <br> max: 20 | Indicates if the subsequent payments within the agreement has same/different amount or unscheduled (unknown interval/amount).<br><b>( Required for MADA )</b><br>Possible/ expected values: UNSCHEDULED, VARIABLE, FIXED <br>|
+**recurring_transactions_count** <br> Alphanumeric <br> Optional <br> max: 100 | The number of merchant-initiated payments within the recurring payment agreement.<br><b>( Required for MADA and only if recurring_mode = VARIABLE or FIXED )</b>
+**recurring_expiry_date** <br>|The date where the merchant needs to end the recurring. The format is YY-MM-DD [Numeric] with special character -
+**recurring_days_between_payments**<br>| The number of days between payments agreed with the payer under your agreement with them. The allowed data type is: Numeric only.
 
 
 
-<aside class="notice">
-Remember - Before sending the transaction value you must multiply the value by a factor that matches the ISO 4217 specification for that currency. Multiplication is necessary to accommodate decimal values. Each currency’s 3-digit ISO code will have a specification for the number of digits after the decimal separator.<br>
+**[NOTE]: Before sending the transaction value you must multiply
+the value by a factor that matches the ISO 4217 specification for that
+currency. Multiplication is necessary to accommodate decimal values.
+Each currency's 3-digit ISO code will have a specification for the
+number of digits after the decimal separator.**
 
-For example: If the transaction value is 500 AED; according to ISO 4217, you should multiply the value with 100 (to accommodate 2 decimal points). You will therefore send an AED 500 purchase amount as a value of 50000.<br>
+**For example: If the transaction value is 500 AED; according to ISO
+4217, you should multiply the value with 100 (to accommodate 2 decimal
+points). You will therefore send an AED 500 purchase amount as a value
+of 50000.**
 
-Another example: If the amount value was 100 JOD; according to ISO 4217, you should multiply the value with 1000 (to accommodate 3 decimal points). You therefore send a JOD 100 purchase amount as a value of 100000.<br>
-If your currency has three decimal code according to ISO code 3 , Please be advised that VISA transaction should be rounded to ZERO. Example 0.040 BHD or 0.050 BHD – transactions with decimals other than ZERO (0) will be declined.<br>
-</aside>
+**Another example: If the amount value was 100 JOD; according to ISO
+4217, you should multiply the value with 1000 (to accommodate 3 decimal
+points). You therefore send a JOD 100 purchase amount as a value of
+100000**
 
 
-<label class="section-header">Operations Response</label>
 
-**The following parameters will be returned in the Android SDK Response:**
+### Response parameters
 
 ATTRIBUTES     | Description
 -------------- | ---------
-**command** <br> Alpha <br> Max: 20   | Command. <br> Possible/ expected values: AUTHORIZATION, PURCHASE  |
+**command** <br> Alpha <br> Max: 20   | Command. <br> Possible/ expected values: AUTHORIZATION, PURCHASE. <br> Please refer to this <a style="color:rgb(0, 150, 57)" href="#difference-between-authorization-and-purchase">section<a> to know more about the differences.  |
 **merchant_reference** <br> Alphanumeric <br> Max: 40   | The Merchant’s unique order number. <br> Example: XYZ9239-yu898  |
 **amount** <br> Numeric <br> Max: 10   | The transaction's amount.*Each currency has predefined allowed decimal points that should be taken into consideration when sending the amount. <br> Example: 10000 |
 **currency** <br> Alpha <br> Max: 3   | The currency of the transaction’s amount in ISO code 3. <br> Example: AED |
@@ -446,36 +816,884 @@ ATTRIBUTES     | Description
 **merchant_extra3** <br> Alphanumeric <br> Max: 250   | Extra data sent by merchant. Will be received and sent back as received. Will not be displayed in any report. <br> Example: JohnSmith |
 **merchant_extra4** <br> Alphanumeric <br> Max: 250   | Extra data sent by merchant. Will be received and sent back as received. Will not be displayed in any report. <br> Example: JohnSmith |
 **merchant_extra5** <br> Alphanumeric <br> Max: 250   | Extra data sent by merchant. Will be received and sent back as received. Will not be displayed in any report. <br> Example: JohnSmith |
+**billing_stateProvince** <br> Alphanumeric <br>  max: 20 | The state or province of the address.<br>Reference: <a style="color:rgb(0, 150, 57)" href='https://en.wikipedia.org/wiki/ISO_3166-2' target="_blank">ISO_3166-2</a>  <br>Example1: AMMAN <br>Example2: TALFILAH
+**billing_provinceCode** <br> Alphanumeric <br>  max: 3 | The three character ISO 3166-2 country subdivision code for the state or province of the address. Providing this field might improve your payer experience for 3-D Secure payer authentication.<br>Reference: <a style="color:rgb(0, 150, 57)" href='https://en.wikipedia.org/wiki/ISO_3166-2' target="_blank">ISO_3166-2</a>  <br>Example1: AM <br>Example2: AT
+**billing_street** <br> Alphanumeric <br>  max: 100 | The first line of the address. For example, this may be the street name and number, or the Post Office Box details.
+**billing_street2** <br> Alphanumeric <br>  max: 100 | The second line of the address (if provided).
+**billing_postcode** <br> Alphanumeric <br>  max: 10 | The post code or zip code of the address.
+**billing_country** <br> Alphanumeric <br>  min:3, max: 3 | The 3 letter ISO standard Alphanumeric country code of the address.
+**billing_company** <br> Alphanumeric <br>  max: 100 | The name of the company associated with this address.
+**billing_city** <br> Alphanumeric <br>  max: 100 | The city portion of the address.
+**shipping_stateProvince** <br> Alphanumeric <br>  max: 20 | The state or province of the address.
+**shipping_provinceCode** <br> Alphanumeric <br>  max: 3 | The three character ISO 3166-2 country subdivision code for the state or province of the address. Providing this field might improve your payer experience for 3-D Secure payer authentication.
+**shipping_street** <br> Alphanumeric <br>  max: 100 | The first line of the address. For example, this may be the street name and number, or the Post Office Box details.
+**shipping_street2** <br> Alphanumeric <br>  max: 100 | The second line of the address (if provided).
+**shipping_source** <br> Alphanumeric <br>  | How you obtained the shipping address. <br> Possible/ expected values: NEW_ADDRESS, ADDRESS_ON_FILE <br> |
+**shipping_sameAsBilling** <br> Alphanumeric <br>  | Indicates whether the shipping address provided is the same as the payer's billing address. Provide this value if you are not providing the full shipping and billing addresses, but you can affirm that they are the same or different. <br> Possible/ expected values: DIFFERENT, SAME, UNKNOWN <br> |
+**shipping_postcode** <br> Alphanumeric <br>  max: 10 | The post code or zip code of the address.
+**shipping_country** <br> Alphanumeric <br>  min:3, max: 3 | The 3 letter ISO standard Alphanumeric country code of the address.
+**shipping_company** <br> Alphanumeric <br>  max: 100 | The name of the company associated with this address.
+**shipping_city** <br> Alphanumeric <br>  max: 100 | The city portion of the address.
+**agreement_id** <br> Alphanumeric <br> max: 100 | identifier for the agreement with the payer to process payments to be used in recurring payments
 
 
-<aside class="notice">
-Remember - Every parameter the Merchant sends in the Request should be received by the Merchant in the Response -even the optional ones-.
-</aside>
+## Standard checkout UI sample code
+
+Below we include a complete sample code section illustrating the full
+checkout process when you use the standard checkout UI. The sample
+includes capturing payment card data, initializing the Amazon Payment
+Services Android SDK, submitting payment card data and processing a
+transaction.
+
+<div class="center-column"></div> 
+<pre>
+
+public class PayFortSdkSample extends Activity {
+    private FortCallBackManager fortCallback = null;
+    String deviceId = "", sdkToken = "";
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+     // create Fort callback instance
+        fortCallback = FortCallback.Factory.create();
+
+        // Generating deviceId
+        deviceId = FortSdk.getDeviceId(PayFortSdkSample.this);
+        Log.d("DeviceId ", deviceId);
+
+        // prepare payment request
+        FortRequest fortrequest = new FortRequest();
+        fortrequest.setRequestMap(collectRequestMap("PASS_THE_GENERATED_SDK_TOKEN_HERE"));
+        fortrequest.setShowResponsePage(true); // to [display/use] the SDK response page
+        // execute payment request callSdk(fortrequest);
+    }
+
+    private Map<String, Object> collectRequestMap(String sdkToken) {
+        Map<String, Object> requestMap = new HashMap<>();
+        requestMap.put("command", "PURCHASE");
+        requestMap.put("customer_email", "Sam@gmail.com");
+        requestMap.put("currency", "SAR");
+        requestMap.put("amount", "100");
+        requestMap.put("language", "en");
+        requestMap.put("merchant_reference", "ORD-0000007682");
+        requestMap.put("customer_name", "Sam");
+        requestMap.put("customer_ip", "172.150.16.10");
+        requestMap.put("payment_option", "VISA");
+        requestMap.put("eci", "ECOMMERCE");
+        requestMap.put("order_description", "DESCRIPTION");
+        requestMap.put("sdk_token", sdkToken);
+        return requestMap;
+    }
+
+    private void callSdk(FortRequest fortrequest) {
+
+        FortSdk.getInstance().registerCallback(PayFortSdkSample.this, fortrequest,
+                FortSdk.ENVIRONMENT.TEST, 5, fortCallback, new FortInterfaces.OnTnxProcessed() {
+                    @Override
+                    public void onCancel(Map<String, Object> requestParamsMap, Map<String, Object> responseMap) {
+                        Log.d("Cancelled ", responseMap.toString());
+                    }
+                    @Override
+                    public void onSuccess(Map<String, String> requestParamsMap, Map<String, Object> fortResponseMap) {    //TODO: handle me
+                        Log.i("Success ", fortResponseMap.toString());
+                    }
+                    @Override
+                    public void onFailure(Map<String, String> requestParamsMap,
+                                          Map<String, Object> fortResponseMap) {
+                        Log.e("Failure ", fortResponseMap.toString());
+                    }
+
+                });
 
 
-###	Android SDK – Device ID permission
-
-This section helps the developers to understand the need and usage of the permission requested by the Android Payment SDK to generate a unique device ID. <br>
-
-Developers should stay aware of the need for, and the usage of, the permissions requested by the Amazon Payment Services payment SDK to facilitate the generation of a unique device ID.<br>
-
-One goal of the Amazon Payment Services mobile SDK workflow is to acquire a unique ID for the device. It is important to try to generate the device ID based on more than one input: collecting as much information as possible will lead to a highly unique ID.<br>
-
-You might not face this issue through your payment flow. It depends on exactly when you are requesting the getDeviceID function and when you request the permission for the first time.<br>
-
-To avoid the mismatch flow we are suggesting you the following solutions:<br>
-*	**Handle the 1st SDK call in the onActivityResults().**<br>
-Since The Android SDK is a module running within the main application context the requested permission response will be returned to the merchant context. Once the activity that called geDeviceId for the 1st received a call-back in the onActivityResult() with request code = 222 you can for sure starts the payment flow of creating an SDK authentication token and calling the SDK afterwards.<br>
-
-*	Call getDeviceID on a previous activity or in your application class to make sure that the permission request was triggered before you reach the payment step.<br>
+    }
 
 
-### Sample code
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        fortCallback.onActivityResult(requestCode, resultCode, data);
+    }
 
-<aside style="background-color:#d8e0e5;background:#d8e0e5 none repeat scroll 0 0">
+}
+</pre>
 
-public class PayFortSdkSample extends Activity {<br/><br/>    private FortCallBackManager fortCallback = null;<br/>    String deviceId = &quot;&quot;, sdkToken = &quot;&quot;;<br/><br/>    @Override<br/>    protected void onCreate(Bundle savedInstanceState) {<br/>        super.onCreate(savedInstanceState);<br/>        setContentView(R.layout.activity_main);<br/><br/>        // create Fort callback instance<br/>        fortCallback = FortCallback.Factory.create();<br/><br/>        // Generating deviceId<br/>        deviceId = FortSdk.getDeviceId(PayFortSdkSample.this);<br/>        Log.d(&quot;DeviceId  &quot;, deviceId);<br/><br/>        // prepare payment request<br/>        FortRequest  fortrequest = new FortRequest();<br/>        fortrequest.setRequestMap(collectRequestMap(&quot;PASS_THE_GENERATED_SDK_TOKEN_<br>HERE&quot;));<br/>        fortrequest.setShowResponsePage(true); // to [display/use] the SDK response page<br/><br/>        // execute payment request<br/>        callSdk(fortrequest);<br/>    }<br/><br/>    private Map&lt;String, Object&gt; collectRequestMap(String sdkToken) {<br/>        Map&lt;String, Object&gt; requestMap = new HashMap&lt;&gt;();<br/>        requestMap.put(&quot;command&quot;, &quot;PURCHASE&quot;);<br/>        requestMap.put(&quot;customer_email&quot;, &quot;Sam@gmail.com&quot;);<br/>        requestMap.put(&quot;currency&quot;, &quot;SAR&quot;);<br/>        requestMap.put(&quot;amount&quot;, &quot;100&quot;);<br/>        requestMap.put(&quot;language&quot;, &quot;en&quot;);<br/>        requestMap.put(&quot;merchant_reference&quot;, &quot;ORD-0000007682&quot;);<br/>        requestMap.put(&quot;customer_name&quot;, &quot;Sam&quot;);<br/>        requestMap.put(&quot;customer_ip&quot;, &quot;172.150.16.10&quot;);<br/>        requestMap.put(&quot;payment_option&quot;, &quot;VISA&quot;);<br/>        requestMap.put(&quot;eci&quot;, &quot;ECOMMERCE&quot;);<br/>        requestMap.put(&quot;order_description&quot;, &quot;DESCRIPTION&quot;);<br/>        requestMap.put(&quot;sdk_token&quot;, sdkToken);<br/>        return requestMap;<br/>    }<br/><br/>    private void callSdk(FortRequest  fortrequest) {<br/><br/>        try {<br/>            FortSdk.getInstance().registerCallback(PayFortSdkSample.this, fortrequest, FortSdk.ENVIRONMENT.TEST, 5, fortCallback, new FortInterfaces.OnTnxProcessed() {<br/>                @Override<br/>                public void onCancel(Map&lt;String, Object&gt; requestParamsMap, Map&lt;String,<br/>                        Object&gt; responseMap) {<br/>                    //TODO: handle me<br/>                    Log.d(&quot;Cancelled &quot;, responseMap.toString());<br/>                }<br/><br/>                @Override<br/>                public void onSuccess(Map&lt;String, Object&gt; requestParamsMap, Map&lt;String,<br/>                        Object&gt; fortResponseMap) {<br/>                    //TODO: handle me<br/>                    Log.i(&quot;Success &quot;, fortResponseMap.toString());<br/>                }<br/><br/>                @Override<br/>                public void onFailure(Map&lt;String, Object&gt; requestParamsMap, Map&lt;String,<br/>                        Object&gt; fortResponseMap) {<br/>                    //TODO: handle me<br/>                    Log.e(&quot;Failure &quot;, fortResponseMap.toString());<br/>                }<br/><br/>            });<br/>        } catch (Exception e) {<br/>            Log.e(&quot;execute Payment&quot;, &quot;call FortSdk&quot;, e);<br/>        }<br/><br/>    }<br/><br/><br/>    @Override<br/>    public void onActivityResult(int requestCode, int resultCode, Intent data) {<br/>        super.onActivityResult(requestCode, resultCode, data);<br/>        fortCallback.onActivityResult(requestCode, resultCode, data);<br/>    }<br/>
+## Customizing the payment UI
 
-</aside>
+You can customize the payment UI presented by our Android SDK in a
+number of ways to better reflect your business. This is when you use the
+standard UI.
+
+### Customizing the Android Mobile SDK Payment Layout
+
+We provide you with the res folder that includes the source code of the
+pages in order to customize the design, themes, etc. You can customize
+both English and Arabic layouts as needed. However, please take the
+following tips into consideration:
+
+-   Don't change the layout name because it is considered an override
+    process.
+
+-   Make sure to use all the views that has the ID property in order to
+    avoid the NullPointerException.
+
+-   Redesign the view for portrait orientation. Note that Landscape
+    orientation isn't supported.
+
+-   You can support as much layout densities as you want.
+
+Our Mobile SDK v 1.9 consists one of the following three main activities
+design:
+
+-   activity_cc_payment.xml
+
+-   activity_cc_response.xml
+
+-   activity_init_secure_conn
+
+![payment layout](images/mobile-SDK-Payment-Layout.png)
+
+Figure : Standard vs. Customized Mobile SDK Payment Page Design
+
+### Design Customization Codes:
+
+The following code was used to customize the way the Amount is
+displayed in the Standard Mobile SDK Payment Page:
+
+<div class="center-column"></div> 
+<pre>
+ < TextView
+    android:id="@+id/amountTV"
+    android:layout_width="match_parent"
+    android:layout_height=”38dp"
+    android:background="@color/pf_light_gray"
+    android:gravity="center_horizontal|center_vertical"
+    android:textColor="@color/colorBlack"
+    android:textSize="@dimen/_13ssp"    app:layout_constraintTop_toBottomOf="@+id/appbarLayout />
+</pre>
+
+The following code was used to customize the way the Amount is
+displayed in the Customized Mobile SDK Payment Page:
+
+<div class="center-column"></div> 
+<pre>
+
+< LinearLayout
+    android:id="@+id/amountContainer"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/pf_light_gray"
+    android:gravity="center"
+    app:layout_constraintTop_toBottomOf="@+id/appbarLayout">
 
 
+    < ImageView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="10dp"
+        android:src="@drawable/merchant"
+        android:layout_marginRight="10dp" />
+
+    < TextView
+        android:id="@+id/amountTV"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/_38sdp"
+        android:gravity="center_horizontal|center_vertical"
+        android:textColor="@color/colorBlack"
+        android:textSize="@dimen/_13ssp"
+        tools:text="10.00 USD" />
+< / LinearLayout > 
+</pre>
+
+</br>
+
+As appears in the previous codes, elements with IDs haven't been
+changed in type or removed. For example: android:id=\"@+id/amountTV\".
+
+We were able to add static elements such as: "ImageView" element that
+contains the Merchant's logo.
+
+To sum up, you can add any static elements or redesign the view, while
+keeping the views' elements used in the Standard layout that hold IDs.
+
+**[NOTE] The customized XML file should be added to the layout
+file in the target project (Merchant Application) to override the SDK
+file.**
+
+## Custom-coding a payment processing UI
+
+In this section we outline key information that you need to create your
+own payment processing UI using the tools in our Android SDK.
+
+### Stage 1: Generate an SDK token
+
+You need to generate an SDK token before you can start processing
+payments using your custom payment processing UI. Refer to the SDK token
+section earlier in this document for instructions on creating an SDK
+token.
+
+### Stage 2: Creating the card components
+
+You create your custom payment screen by using the following five
+components included in the Amazon Payment Services Android SDK:
+
+###  Table of components
+
+The Android Mobile SDK allows merchants to securely integrate the
+payment functions through Custom Components:
+
+-   FortCardNumberView (Check CardBrand,CardNumber)
+
+-   CardCvvView (Check if cvv match cardBrand)
+
+-   CardExpiryView (Check date)
+
+-   CardHolderNameView
+
+-   PayfortPayButton (Collect data from previous Components)
+
+
+Attributes | Type | Description |
+-----------|------|-------------|
+app:boxBackgroundShape | Enum <br>    1-         none     2-          filled     3-         outlione | Whether the text input area should be drawn as a filled   box, an outline box, or not as a box. |
+app:hintTextColor | Reference or color     Ex : #fff123 | Color of the hint text. |
+app:hintText | String | Hint text to display when the text is empty. |
+app:textSize | Dimension     Ex : 12sp | Size of the text. Recommended dimension type for text is   "sp" |
+app:textColor | Reference or color     Ex : #fff123 | text Color of the text displayed in the text input area |
+app:boxStrokeErrorColor | Color     Ex : #fff123 | The color to use for the box's stroke in outline box mode   when an error is being displayed. If not set, it defaults to errorTextColor   if on error state |
+app:errorTextColor | Color     Ex : #fff123 | Text color for any error message displayed. If set, this   takes precedence over errorTextAppearance. |
+app:errorTextAppearance | Reference     Ex: @style/customStyle | TextAppearance of any error message displayed. |
+app:boxBackgroundColor | Color     Ex : #fff123 | The color to use for the box's background color when in   filled box mode.If a non-stateful color resource is specified, default colors   will be used for the hover and disabled states. |
+
+
+
+
+
+
+<!-- table here -->
+
+**XML Usage**
+
+Card components
+
+<div class="center-column"></div> 
+<pre>
+
+<!--CardNumber-->
+   < com.payfort.fortpaymentsdk.views.FortCardNumberView
+                android:id="@+id/etCardNumberView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:boxBackgroundShape="outline"
+                />
+ 
+   <!--CardExpiryView-->
+    < com.payfort.fortpaymentsdk.views.CardExpiryView
+                    android:id="@+id/etCardExpiry"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:boxBackgroundShape="outline" />
+ 
+              <!--CardCvvView-->
+                < com.payfort.fortpaymentsdk.views.CardCvvView
+                    android:id="@+id/etCardCvv"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:boxBackgroundShape="outline" />
+ 
+        <!--CardHolderNameView-->
+       < com.payfort.fortpaymentsdk.views.CardHolderNameView
+                android:id="@+id/cardHolderNameView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:boxBackgroundShape="outline" />
+
+</pre>
+
+### Stage 3: Initiate the actual payment. 
+
+**PayfortPayButton**
+
+Responsible for collecting card data from Card Components above and
+Submit Successful payment with simple Few steps also it's had the
+capability to do Direct Pay without needs for Card Components
+
+<div class="center-column"></div> 
+<pre>
+<!--PayfortPayButton-->
+    < com.payfort.fortpaymentsdk.views.PayfortPayButton
+        android:id="@+id/btntPay"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        />
+
+</pre>
+</br>
+
+**PayfortPayButton Methods**
+
+<div class="center-column"></div> 
+<pre>
+/**
+ * Responsible for Save token or not
+ * @param isRememberMe Boolean
+ */
+fun isRememberMeEnabled(isRememberMe: Boolean)
+
+/**
+ * Update Request After doing Setup
+ * @param fortRequest FortRequest
+ */
+fun updateRequest(fortRequest: FortRequest)
+
+
+/**
+ * this Setup used with Pay with Full Components from outside SDK
+ * @param environment String
+ * @param request FortRequest
+ * @param payComponents PayComponents
+ * @param payFortCallback PayFortCallback
+ */
+fun setup(environment: String,
+          request: FortRequest,
+          payComponents: PayComponents,
+          payFortCallback: PayFortCallback)
+
+/**
+ * this Setup used with DirectPay only
+ * @param environment String
+ * @param request FortRequest
+ * @param payFortCallback PayFortCallback?
+ */
+fun setup(environment: String,
+          request: FortRequest,
+          payFortCallback: PayFortCallback?)
+
+</pre>
+
+### Sample Code
+
+In this example we explain how to use PayfortPayButton with Card
+Components in the custom UI screen.
+
+**Kotlin**
+<div class="center-column"></div> 
+<pre>
+//You Need to Create PayComponents Object that holds all Card Components
+val payComponents = PayComponents(etCardNumberView, cvvView = etCardCvv, etCardExpiry, holderNameView = cardHolderNameView)
+
+//then you need to Create FortRequest via FortRequest.class
+val fortRequest= FortRequest() // fill all the parameters required 
+
+//then you need to choose the environment Via FortSdk.ENVIRONMENT it's contains TEST and PRODUCTION ENVIRONMENTS 
+val  environment=  FortSdk.ENVIRONMENT.TEST
+
+// Finally you need to decleare a PayFortCallback 
+var callback=  object : PayFortCallback {
+    override fun startLoading() {   }
+    override fun onSuccess(requestParamsMap: Map<String, Any>, fortResponseMap: Map<String, Any>) {}
+    override fun onFailure(requestParamsMap: Map<String, Any>, fortResponseMap: Map<String, Any>) { }
+}
+
+btnPay.setup(environment, fortRequest, payComponents, callback)
+</pre>
+
+**Java**
+
+<div class="center-column"></div> 
+<pre>
+//You Need to Create PayComponents Object that holds all Card Components
+PayComponents payComponents = new PayComponents(etCardNumberView,  etCardCvv, etCardExpiry,  cardHolderNameView);
+
+//then you need to Create FortRequest via FortRequest.class
+FortRequest fortRequest = new FortRequest(); // fill all the parameters required 
+
+//then you need to chsose the environment Via FortSdk.ENVIRONMENT it's contains   TEST and PRODUCTION ENVIRONMENTS
+String environment = FortSdk.ENVIRONMENT.TEST;
+
+// Finally you need to decleare a PayFortCallback 
+PayFortCallback callback = new PayFortCallback() {
+    @Override
+    public void startLoading() { }
+    @Override
+    public void onSuccess(@NotNull Map<String, ?> requestParamsMap, @NotNull Map<String, ?> fortResponseMap) { }
+    @Override
+    public void onFailure(@NotNull Map<String, ?> requestParamsMap, @NotNull Map<String, ?> fortResponseMap) { }
+};
+
+    btnPay.setup(environment, fortRequest, payComponents, callback)
+
+</pre>
+
+## Using Direct Pay
+
+The Direct Pay feature enables Amazon Payment Services merchants to
+securely process e-commerce transactions using tokenized payment card
+details.
+
+For customers that already supplied their payment card details in a
+previous transaction and where a card token was generated, customers
+need to just provide the card security code to complete their purchase.
+
+The card token and provided card security code can be sent to the Amazon
+Payment Services Android mobile SDK to complete the customer purchase
+through Direct Pay operation to complete the order placement using
+eCommerce channel.
+
+Note you can use Direct Pay both with the standard payment UI or with a
+customized payment UI.
+
+### Direct Pay sample code
+
+In this example we demonstrate how to use PayfortPayButton with
+DirectPay. This Method is required to pass card_security_code and
+token_name to FortRequest.
+
+**Kotlin**
+
+<div class="center-column"></div> 
+<pre>
+private fun collectRequestMap(sdkToken: String): FortRequest {
+    val fortRequest = FortRequest()
+    val requestMap: MutableMap<String, Any> = HashMap()
+    requestMap["command"] = "AUTHORIZATION"
+    requestMap["customer_email"] = "Sam@gmail.com"
+    requestMap["currency"] = "AED"
+    requestMap["amount"] = "100"
+    requestMap["language"] = "en"
+    requestMap["card_security_code"] = "123"
+    requestMap["token_name"] = "payfort"
+    requestMap["merchant_reference"] = "merchant_reference"
+    requestMap["sdk_token"] = sdkToken
+    fortRequest.requestMap = requestMap
+    fortRequest.isShowResponsePage = false
+    return fortRequest
+}
+//you need to Create FortRequest via FortRequest.class
+val fortRequest=collectRequestMap("SDK_TOKEN")
+
+//then you need to chsose the environment Via FortSdk.ENVIRONMENT it's contains TEST and PRODUCTION ENVIRONMENTS
+val  environment=  FortSdk.ENVIRONMENT.TEST
+
+// Finally you need to decleare a PayFortCallback
+var callback=  object : PayFortCallback {
+    override fun startLoading() {   }
+    override fun onSuccess(requestParamsMap: Map<String, Any>, fortResponseMap: Map<String, Any>) {}
+    override fun onFailure(requestParamsMap: Map<String, Any>, fortResponseMap: Map<String, Any>) { }
+}
+
+btnPay.setup(environment, fortRequest, callback)
+
+</pre>
+</br>
+
+**Java**
+
+<div class="center-column"></div> 
+<pre>
+private FortRequest collectRequestMap(String sdkToken) {
+    FortRequest fortRequest= new FortRequest();
+    Map<String, Object> requestMap = new HashMap<>();
+    requestMap.put("command", "AUTHORIZATION");
+    requestMap.put("customer_email", "Sam@gmail.com");
+    requestMap.put("currency", "AED");
+    requestMap.put("amount", "100");
+    requestMap.put("language", "en");
+    requestMap.put("card_security_code", "123");
+    requestMap.put("token_name", "payfort");
+    requestMap.put("merchant_reference", "merchant_reference");
+    requestMap.put("sdk_token", sdkToken);
+    fortRequest.setRequestMap(requestMap);
+    fortRequest.setShowResponsePage(false);
+    return fortRequest;
+}
+
+//you need to Create FortRequest via FortRequest.class
+FortRequest fortRequest = collectRequestMap(“SDK_TOKEN”);
+
+
+//then you need to chsose the environment Via FortSdk.ENVIRONMENT it's contains TEST and PRODUCTION ENVIRONMENTS
+String environment = FortSdk.ENVIRONMENT.TEST;
+
+// Finally you need to decleare a PayFortCallback 
+PayFortCallback callback = new PayFortCallback() {
+    @Override
+    public void startLoading() {}
+
+    @Override
+    public void onSuccess(@NotNull Map<String, ?> requestParamsMap, @NotNull Map<String, ?> fortResponseMap) {}
+
+
+    @Override
+    public void onFailure(@NotNull Map<String, ?> requestParamsMap, @NotNull   Map<String, ?> fortResponseMap) {}
+};
+
+    btnPay.setup(environment, fortRequest, callback);
+</pre>
+
+## Amazon Payment Services Android SDK transaction feedback
+
+While a transaction is completed, we will send a response directly to
+your direct transaction feedback URL. In theory, direct response
+feedback cannot be interrupted unless the URL you provided for responses
+is not functional at the time of the response.
+
+We do this so that your server receives a response even if your customer
+does not successfully redirect to the return URL on your website, which
+may happen if your customer's browser or connection fails during the
+transaction.
+
+### Receiving transaction feedback
+
+There are two ways in which you receive transaction feedback:
+
+**Direct transaction feedback**. Amazon Payment Services sends an
+immediate payment processing response whenever a transaction is
+completed.
+
+You can rely on this response for transaction feedback even where your
+user closed the browser before getting redirected successfully to the
+redirection URL or where your user was not redirected due to a drop in
+the internet connection.
+
+**Notification feedback**. Were we need to provide you with the status
+of a transaction once it is received. In other words, we send
+notification feedback to alert you to any changes in the status of a
+transaction.
+
+For example, if the transaction was pending due to the unavailability
+of any party to the transaction, the final update will be pushed to
+your notification feedback endpoint.
+
+Notification feedback deals with a wide range of scenarios and it is
+critical that your website is configured to receive notification
+feedback correctly. For example, transaction feedback can alert you to
+any transactions that were stuck in "uncertain" status, but which have
+recovered to final status.
+
+Direct feedback allows you to subscribe to transaction updates for
+uncertain transactions whenever you process a payment. It is a method
+for receiving the transaction response automatically once the
+transaction had completed or if there was an update.
+
+### Registering Transaction Feedback URLs
+
+To receive transaction feedback, you must register with Amazon Payment
+Services the transaction feedback URLs you set up on your server. Follow
+these steps:
+
+1.  Log in to your back-office account.
+
+2.  Select the active channel under **Integration Settings** >
+    **Technical Settings**.
+
+3.  Enter your **Direct Transaction Feedback URL** and **Notification
+    Transaction Feedback URL**.
+
+
+4.  Click "Save Changes" button.
+
+### Transaction Feedback Implementation
+
+We will send the response via HTTP POST request in POST form format to
+your webhook URL. The submission type can be changed from POST form to
+JSON or XML in your APS account settings. We only permit configuring
+URLs in HTTPS for direct feedback and for notification feedback.
+
+To acknowledge receiving the direct feedback and notification
+successfully, the webhook URL must return a 2xx or 302 HTTP status. In
+case the URL returns different HTTP responses, our server will keep
+retrying up to 10 times until we receive a success response. We wait ten
+seconds between retries.
+
+You can change and configure the retry mechanism attributes to increase
+or decrease the number of retries, time between retries and the grace
+period before we send the notifications.
+
+You must create endpoints that accept direct transaction feedback and
+notification feedback from us via a webhook. You can customize how
+transaction feedback works \-- for example, by including the grace
+period before a direct feedback notification is sent, and the time
+elapsed between retrying feedback submission.
+
+To customize transaction feedback, email <integration-ps@amazon.com>.
+You can request to change the submission type to JSON or XML. You can
+also change the grace period or the time interval between the retries
+please contact us on integration@payfort.com
+
+**[NOTE] You can check the direct and notification feedback logs
+in your back office account to check the details related to the
+submission like the Transaction Feedback URL which was triggered, The
+response which our system pushed, the response Code and Status retuned
+from your Transaction Feedback URL.**
+
+**[NOTE] The specifics of the data will differ based upon the
+financial operation that has been processed. Your code must be able to
+accommodate different data.**
+
+## Validate API call
+
+Amazon Payment Services offers an API to request validation of the
+payment card details without performing an actual transaction.
+
+Validate API can help you to initiate an API request in order to
+validate the input parameters values, this will reduce the possibility
+of encountered API errors due to wrong user inputs before processing the
+actual payment card transaction.
+
+Fort SDK has a new method (validate) in FortSdk.class This method can
+validate FortRequest to check all parameters for validity.
+
+<div class="center-column"></div> 
+<pre>
+/**
+ * Responsible for Validating FortRequest
+ * @param context Context
+ * @param environment String
+ * @param fortRequest FortRequest
+ * @param fortCallback PayFortCallback
+ */
+fun validate(context: Context,
+             environment: String
+             ,fortRequest: FortRequest,
+             fortCallback: PayFortCallback)
+
+</pre>
+
+**Example:**
+
+**Java**
+
+<div class="center-column"></div> 
+<pre>
+
+// you need to Create FortRequest via FortRequest.class
+FortRequest fortRequest = new FortRequest(); // fill all the parameters required
+//then you need to chsose the environment Via FortSdk.ENVIRONMENT
+//it's contains TEST and PRODUCTION ENVIRONMENTS
+String environment = FortSdk.ENVIRONMENT.TEST;
+// Finally you need to decleare a PayFortCallback
+PayFortCallback callback = new PayFortCallback() {
+    @Override
+    public void startLoading() { }
+    @Override
+    public void onSuccess(@NotNull Map<String, ?> requestParamsMap, @NotNull Map<String, ?> fortResponseMap) { }
+    @Override
+    public void onFailure(@NotNull Map<String, ?> requestParamsMap, @NotNull Map<String, ?> fortResponseMap) { }
+};
+
+FortSdk fortSdk = FortSdk.getInstance();
+    fortSdk.validate(this,environment,fortRequest,callback);
+</pre>
+
+
+
+**Kotlin**
+
+<div class="center-column"></div> 
+<pre>
+
+// you need to Create FortRequest via FortRequest.class
+val fortRequest = FortRequest() // fill all the parameters required
+//then you need to chsose the environment Via FortSdk.ENVIRONMENT it's contains TEST and PRODUCTION ENVIRONMENTS
+val environment = FortSdk.ENVIRONMENT.TEST
+// Finally you need to decleare a PayFortCallback
+val callback: PayFortCallback = object : PayFortCallback {
+    override fun startLoading() {}
+    override fun onSuccess(requestParamsMap: Map<String, Any>, fortResponseMap: Map<String, Any>) {}
+
+    override fun onFailure(requestParamsMap: Map<String, Any>, fortResponseMap: Map<String, Any>) {}
+}
+
+val fortSdk = FortSdk.getInstance()
+fortSdk.validate(this, environment, fortRequest, callback)
+
+</pre>
+
+**[NOTE] When you make use of the Validate API call you still need
+to generate a mobile SDK token even though you are not processing a
+transaction.**
+
+
+## Migrating the previous version
+
+In this section we outline the steps you need to take to migrate the
+Amazon Payment Services Android SDK to the latest release. To complete
+the migration, follow these steps:
+
+1.  Remove old SDK from Libs Folder
+
+2.  Remove old dependencies from Gradle file that related to old SDK 
+
+<div class="center-column"></div> 
+<pre>
+dependencies {
+    implementation  fileTree(include: ['*.jar'], dir: 'libs')
+    api project(path: ':FORTSDKv1.6')
+    api 'com.android.support:design:29+'
+    implementation 'androidx.appcompat:appcompat:1.1.0'
+    api 'com.victor:lib:1.0.1'
+    api 'com.google.code.gson:gson:2.8.0'
+    api 'com.shamanland:fonticon:0.1.8'
+    api('com.nispok:snackbar:2.11.+') {
+        // exclusion is not necessary, but generally a good idea.
+        exclude group: 'com.google.android', module: 'support-v4'
+    }
+    api 'com.google.guava:guava:19.0'
+    api 'org.bouncycastle:bcprov-jdk16:1.46'
+}
+</pre>
+
+3:  Check the installation steps in section 3
+
+4:  Make sure to sync new SDK in your Gradle File
+
+
+<div class="center-column"></div> 
+<pre>
+  **File \> Sync Project with Gradle Files**
+  
+</pre>
+
+
+5: For merchants that already use custom layout feature, they need to replace their custom layout xml files that related to previous SDK versions (< 2.0) and override it with new one.  
+
+**Note: if you override Arabic xml files you need to delete it since new SDK support it without the need to override it.**
+
+Below the difference between old SDK layout and new one:
+
+|     XML Files                    	|     old SDK      	|     new SDK     	|
+|----------------------------------	|------------------	|-----------------	|
+|     activity_cc_payment          	|  <a href= 'https://m.media-amazon.com/images/G/01/APS/api-reference/activity_cc_payment.xml' target='_blank'>Download</a>  | <a href= 'https://m.media-amazon.com/images/G/01/APS/api-reference/new/activity_cc_payment.xml' target='_blank'>Download</a>     	
+|     activity_cc_response         	|  <a href= 'https://m.media-amazon.com/images/G/01/APS/api-reference/activity_cc_response.xml' target='_blank'>Download</a> | <a href= 'https://m.media-amazon.com/images/G/01/APS/api-reference/new/activity_cc_response.xml' target='_blank'>Download</a>  	|
+|     activity_init_secure_conn    	|  <a href= 'https://m.media-amazon.com/images/G/01/APS/api-reference/activity_init_secure_conn.xml' target='_blank'>Download</a> | <a href= 'https://m.media-amazon.com/images/G/01/APS/api-reference/new/activity_init_secure_conn.xml' target='_blank'>Download</a> |
+
+
+
+6:  Change old imports to new imports
+
+**Old imports**
+
+<div class="center-column"></div> 
+<pre>
+import com.payfort.fort.android.sdk.base.FortSdk;
+import com.payfort.sdk.android.dependancies.commons.Constants.FORT_PARAMS;
+import com.payfort.fort.android.sdk.base.FortSdk;
+import com.payfort.fort.android.sdk.base.callbacks.FortCallBackManager;
+import com.payfort.fort.android.sdk.base.callbacks.FortCallback;
+import com.payfort.sdk.android.dependancies.base.FortInterfaces;
+import com.payfort.sdk.android.dependancies.models.FortRequest;
+
+</pre>
+
+**New imports**
+
+<div class="center-column"></div> 
+<pre>
+import com.payfort.fortpaymentsdk.constants.Constants.FORT_PARAMS;
+import com.payfort.fortpaymentsdk.FortSdk;
+import com.payfort.fortpaymentsdk.callbacks.FortCallBackManager;
+import com.payfort.fortpaymentsdk.callbacks.FortCallback;
+import com.payfort.fortpaymentsdk.callbacks.FortInterfaces;
+import com.payfort.fortpaymentsdk.domain.model.FortRequest;
+  
+</pre>
+</br>
+
+7:  Make Sure to enable ViewBinding in your project
+
+ To enable view binding in a module, set the viewBinding build option
+ to true in the module-level build.gradle file, as shown in the
+ following example:
+
+<div class="center-column"></div> 
+<pre>
+android {
+    ...
+    buildFeatures {
+        viewBinding true  
+   }
+}
+
+</pre>
+</br>
+
+
+
+
+8:  Make Sure to use Java 8
+
+ To start using supported Java 8 language features, update the Android
+ plugin to 3.0.0 (or higher). After that, for each module that uses
+ Java 8 language features (either in its source code or through
+ dependencies), update the module's build.gradle file, as shown below:
+
+<div class="center-column"></div> 
+<pre>
+android {
+    ...
+    // Configure only for each module that uses Java 8
+    // language features (either in its source code or
+    // through dependencies).
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+                targetCompatibility JavaVersion.VERSION_1_8
+    }
+    // For Kotlin projects
+    kotlinOptions {
+        jvmTarget = "1.8"
+    }
+}
+</pre>
+
+
+## Appendix: About the Software
+
+### About this software
+
+The Amazon Payment Services Android mobile SDK allows merchants to
+securely integrate payment functionality into a native Android app. It
+allows merchants to easily accept in-app payments.
+
+Instead of the traditional, time-consuming, and complex way of being
+redirected to the mobile browser to complete the payment, in-app
+payments can easily be offered thanks to the Android Mobile SDK. In
+turn, this gives the merchants' customers a smooth, pleasing user
+experience thanks to in-app payment functions through the native
+applications. (move to about this software)
+
+### Supported Platforms
+
+The Amazon Payment Services Android SDK supports devices running Android
+4.1.x and later (API level 16). In other words, Android Ice Cream
+Sandwich or higher is supported. This release supports Android Pie API
+28.
+
+### Localization
+
+You can use both English and Arabic when you implement the Android SDK.
+
+### Screen Orientation
+
+Currently, portrait is the only orientation supported within the Amazon
+Payment Services mobile SDK -- unless you build a customized payment
+integration.
+
+### Supported Payment Methods
+
+Using the Android SDK the merchant can process debit or credit card
+transactions only.
+
+### Supported Payment Options
+
+The supported credit card payment options are VISA, MASTERCARD, American
+Express (AMEX), MADA and MEEZA.
+
+<div class="feedback" data-cat="android-mobile-sdk.md">
+  <label>Was this helpful?</label> <label class="feedbackbtn" >Yes</label> <label class="feedbackbtn">No</label>
+  <acide class="feedback-respond" hidden="true">Thank you for helping improve Amazon Payment Services' documentation. If you need help or have any questions, </acide>
+  <label class="feedback-respond contact-integration" hidden="true">Get In Touch</label> <acide class="feedback-respond" hidden="true"> or contact us on <b>integration-ps@amazon.com</b>.</acide>
+</div>
