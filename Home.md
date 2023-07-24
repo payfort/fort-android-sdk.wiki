@@ -99,7 +99,7 @@ using the Amazon Payment Service Android Mobile SDK.
 
 11. Your merchant app displays the response to your customer
 
-![transaction workflow](images/transaction-workflow.png)
+
 
 ##  Installing the Mobile SDK
 
@@ -954,7 +954,6 @@ design:
 
 -   activity_init_secure_conn
 
-![payment layout](images/mobile-SDK-Payment-Layout.png)
 
 Figure : Standard vs. Customized Mobile SDK Payment Page Design
 
