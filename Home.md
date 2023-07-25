@@ -243,7 +243,7 @@ echo "<pre>$result</pre>";
 
 ```shell
 curl -H "Content-Type: application/json" -d
-'{"command":"SDK_TOKEN","language":"en","access_code":"zx0IPmPy5jp1vAz8Kpg7","merchant_identifier":"CycHZxVj",,"language":"en","device_id":"ffffffff-a9fa-0b44-7b27-29e70033c587",
+'{"command":"SDK_TOKEN","language":"en","access_code":"xxxxx","merchant_identifier":"xxxxx",,"language":"en","device_id":"ffffffff-a9fa-0b44-7b27-29e70033c587",
 "signature":"7cad05f0212ed933c9a5d5dffa31661acf2c827a"}'
 https://sbpaymentservices.payfort.com/FortAPI/paymentApi
 
