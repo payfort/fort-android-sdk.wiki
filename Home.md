@@ -1560,9 +1560,3 @@ transactions only.
 
 The supported credit card payment options are VISA, MASTERCARD, American
 Express (AMEX), MADA and MEEZA.
-
-<div class="feedback" data-cat="android-mobile-sdk.md">
-  <label>Was this helpful?</label> <label class="feedbackbtn" >Yes</label> <label class="feedbackbtn">No</label>
-  <acide class="feedback-respond" hidden="true">Thank you for helping improve Amazon Payment Services' documentation. If you need help or have any questions, </acide>
-  <label class="feedback-respond contact-integration" hidden="true">Get In Touch</label> <acide class="feedback-respond" hidden="true"> or contact us on <b>integration-ps@amazon.com</b>.</acide>
-</div>
