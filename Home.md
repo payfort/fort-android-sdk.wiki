@@ -116,8 +116,7 @@ Android SDK.
 First, you need to add the repository to your build file. Add it in your
 root build.gradle at the end of repositories:
 
-
-<div class="center-column"></div> 
+```
 <pre>
 allprojects {
   repositories {
@@ -128,13 +127,14 @@ allprojects {
 
 
 </pre>
+```
 
 
 **Step 2**
 
 Add the Add fortSDK to your build.gradle dependencies using this code:
 
-<div class="center-column"></div> 
+```<div class="center-column"></div> 
 <pre>
 apply plugin: 'com.android.application' 
 android { ... } 
@@ -145,18 +145,20 @@ dependencies {
 }
 
 </pre>
+```
 
 ### Setting Android OS permissions
 
 You need to set the following two permission so that the Android mobile
 SDK works properly:
 
-<div class="center-column"></div> 
+```<div class="center-column"></div> 
 <pre>
 < uses-permission android:name="android.permission.INTERNET" />
 < uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
 </pre>
+```
 
 ## Creating a mobile SDK token
 
@@ -205,7 +207,7 @@ the following parameters to Amazon Payment Services:
 Mobile SDK Token Request Parameters
 
 
-   (Please take a look at the ** Mobile SDK Token Request Example** on the right side of the page.)
+   
    > Mobile SDK Token Request Example
 
 ```php
@@ -216,8 +218,8 @@ $url = 'https://sbpaymentservices.payfort.com/FortAPI/paymentApi';
 
 $arrData = array(
 'command' => 'SDK_TOKEN',
-'access_code' => 'zx0IPmPy5jp1vAz8Kpg7',
-'merchant_identifier' => 'CycHZxVj',
+'access_code' => 'xxxxxxxx',
+'merchant_identifier' => 'xxxxxx',
 'language' => 'en',
 'device_id'=> 'ffffffff-a9fa-0b44-7b27-29e70033c587',
 'signature' => '7cad05f0212ed933c9a5d5dffa31661acf2c827a'
@@ -255,8 +257,8 @@ import json
 url = 'https://sbpaymentservices.payfort.com/FortAPI/paymentApi';
 arrData = {
 'command' : 'SDK_TOKEN',
-'access_code' : 'zx0IPmPy5jp1vAz8Kpg7',
-'merchant_identifier' : 'CycHZxVj',
+'access_code' : 'xxxxxx',
+'merchant_identifier' : 'xxxxxx',
 'language' : 'en',
 'device_id': 'ffffffff-a9fa-0b44-7b27-29e70033c587',
 'signature' : '7cad05f0212ed933c9a5d5dffa31661acf2c827a',
@@ -273,8 +275,8 @@ print page + '\n\n'
 
 ```java
 String jsonRequestString = "{\"command\" : \"SDK_TOKEN\" , "
-       +"\"access_code\" : \"zx0IPmPy5jp1vAz8Kpg7\", "
-       +"\"merchant_identifier\" : \"CycHZxVj\", "
+       +"\"access_code\" : \"xxxxxxxx\", "
+       +"\"merchant_identifier\" : \"xxxxxx\", "
        + "\"language\" : \"en\","
        + "\"device_id\"\"ffffffff-a9fa-0b44-7b27-29e70033c587\", "
        + "\"signature\" : \"7cad05f0212ed933c9a5d5dffa31661acf2c827a\"}";
@@ -312,8 +314,8 @@ require 'openssl'
 
 arrData = {
 'command' => 'SDK_TOKEN',
-'access_code' => 'zx0IPmPy5jp1vAz8Kpg7',
-'merchant_identifier' => 'CycHZxVj',
+'access_code' => 'xxxxxx',
+'merchant_identifier' => 'xxxxxxx',
 'language' => 'en',
 'device_id'=> 'ffffffff-a9fa-0b44-7b27-29e70033c587',
 'signature' => '7cad05f0212ed933c9a5d5dffa31661acf2c827a'
@@ -420,7 +422,7 @@ the Amazon Payment Services Android mobile SDK.
 Define and initialize an instance of the FortCallBackManager in your
 activity as follows:
 
-<div class="center-column"></div> 
+```<div class="center-column"></div> 
 <pre>
 private FortCallBackManager fortCallback= null;
 @Override
@@ -431,18 +433,20 @@ protected void onCreate(Bundle savedInstanceState) {
 }
 
 </pre>
+```
 
 2: **Attach the Callback to the Activity**
 
 You need to add the following statement to the onActivityResult function
 as follows:
 
-<div class="center-column"></div> 
+```<div class="center-column"></div> 
 <pre>
 @Override protected void onActivityResult(int requestCode, int resultCode, Intent  data){  
 super.onActivityResult(requestCode, resultCode,  data); fortCallback.onActivityResult(requestCode,resultCode,data);
 }
 </pre>
+```
 
 3:  **Call the Android Mobile SDK and Collecting the Android SDK
     request**
@@ -450,7 +454,7 @@ super.onActivityResult(requestCode, resultCode,  data); fortCallback.onActivityR
 The below code registers a new callback for a new request. The
 registerCallBack requires the following inputs:
 
-<div class="center-column"></div> 
+```<div class="center-column"></div> 
 <pre>
 public void registerCallback(
         Activity context, final FortRequest fortRequest, String
@@ -458,6 +462,7 @@ public void registerCallback(
         FortInterfaces.OnTnxProcessed callback)
 
 </pre>
+```
 
 Below is a description for each parameter:
 
@@ -474,7 +479,7 @@ Parameter     | Description
 
 The Java model/ bean of the Android Mobile SDK request is as follows:
 
-
+```
 <div class="center-column"></div> 
 <pre>
 public class FortRequest implements Serializable {
@@ -500,6 +505,7 @@ public class FortRequest implements Serializable {
 }
 
 </pre>
+```
 
 </br>
 **NOTE: You can choose to display the Amazon Payment Services response page by passing "showResponsePage" value as "True".**
@@ -509,7 +515,7 @@ public class FortRequest implements Serializable {
 **Example:**
 
 
-
+```
 <div class="center-column"></div> 
 <pre>
 private Map<String, Object> collectRequestMap(String sdkToken) {
@@ -526,7 +532,7 @@ private Map<String, Object> collectRequestMap(String sdkToken) {
     }
 </pre>
 
-
+```
 
 4.  **Initiate a checkout request:**
 
@@ -535,7 +541,7 @@ and handle the callback methods upon your business flow:
 
 Example for register callback:
 
-<div class="center-column"></div> 
+```<div class="center-column"></div> 
 <pre>
 FortSdk.getInstance().registerCallback(this,fortRequest,5,fortCallback, showLoading,new
     FortInterfaces.OnTnxProcessed() {
@@ -553,6 +559,7 @@ FortSdk.getInstance().registerCallback(this,fortRequest,5,fortCallback, showLoad
 }
 
 </pre>
+```
 
 
 ### Android Mobile SDK Device ID Value
@@ -561,161 +568,12 @@ Please make sure to use the following Android SDK function to generate
 the device_id parameter value that must be used for creating the
 sdk_token from your business security server:
 
- <div class="center-column"></div> 
+``` <div class="center-column"></div> 
  <pre>
   **String device_id = FortSdk.getDeviceId(this);**
   </pre>
-
-### Android mobile SDK parameters
-
-
-### Request parameters
-
-This is a list of the parameters you need to send when you send a
-request to the Android SDK.
-
-```php
-error_reporting(E_ALL);
-ini_set('display_errors', '1');
-
-$url = 'https://sbpaymentservices.payfort.com/FortAPI/paymentApi';
-
-$arrData = array(
-'command' => 'PURCHASE',
-'access_code' => 'zx0IPmPy5jp1vAz8Kpg7',
-'merchant_identifier' => 'CycHZxVj',
-'merchant_reference' => 'XYZ9239-yu898',
-'language' => 'en',
-'signature' => '7cad05f0212ed933c9a5d5dffa31661acf2c827a',
-'order_description' => 'iPhone 6-S',
-'customer_email' => 'test@payfort.com',
-'token_name' => '7288fc8155014c57ad809d8e9574575e',
-'sdk_token' => 'Dwp78q3'
-
-);
-
-
-$ch = curl_init( $url );
-# Setup request to send json via POST.
-$data = json_encode($arrData);
-curl_setopt( $ch, CURLOPT_POSTFIELDS, $data );
-curl_setopt( $ch, CURLOPT_HTTPHEADER, array('Content-Type:application/json'));
-# Return response instead of printing.
-curl_setopt( $ch, CURLOPT_RETURNTRANSFER, true );
-# Send request.
-$result = curl_exec($ch);
-curl_close($ch);
-# Print response.
-echo "<pre>$result</pre>";
-
 ```
 
-```python
-import urllib
-import urllib2
-import json
-
-url = 'https://sbpaymentservices.payfort.com/FortAPI/paymentApi';
-arrData = {
-'command':'PURCHASE',
-'access_code':'zx0IPmPy5jp1vAz8Kpg7',
-'merchant_identifier':'CycHZxVj',
-'merchant_reference':'XYZ9239-yu898',
-'language':'en',
-'signature':'7cad05f0212ed933c9a5d5dffa31661acf2c827a',
-'order_description':'iPhone 6-S',
-'customer_email':'test@payfort.com',
-'token_name' : '7288fc8155014c57ad809d8e9574575e',
-'sdk_token' : 'Dwp78q3'
-
-};
-
-values = json.dumps(arrData)
-data = urllib.urlencode(values)
-req = urllib2.Request(url, data)
-response = urllib2.urlopen(req)
-page = response.read()
-print page + '\n\n'
-```
-
-```ruby
-require 'json'
-require 'net/http'
-require 'net/https'
-require 'uri'
-require 'openssl'
-
-arrData = {
-'command' => 'PURCHASE',
-'access_code' => 'zx0IPmPy5jp1vAz8Kpg7',
-'merchant_identifier' => 'CycHZxVj',
-'merchant_reference' => 'XYZ9239-yu898',
-'language' => 'en',
-'signature' => '7cad05f0212ed933c9a5d5dffa31661acf2c827a',
-'order_description' => 'iPhone 6-S',
-'customer_email => 'test@payfort.com',
-'token_name' => '7288fc8155014c57ad809d8e9574575e',
-'sdk_token' => 'Dwp78q3'
-
-};
-
-arrData = arrData.to_json
-uri = URI.parse("https://sbpaymentservices.payfort.com/FortAPI/paymentApi")
-http = Net::HTTP.new(uri.host, uri.port)
-http.use_ssl = true
-http.verify_mode = OpenSSL::SSL::VERIFY_NONE
-request = Net::HTTP::Post.new("/v1.1/auth")
-request.add_field('Content-Type', 'application/json')
-request.body = arrData
-response = http.request(request)
-```
-
-```java
-String jsonRequestString = "{\n    \"command\": \"PURCHASE\",\n    \"access_code\": \"{{access_code}}\",\n    \"merchant_identifier\": \"{{merchant_identifier}}\",\n    \"merchant_reference\": \"test-10052\",\n    \"amount\": \"20000\",\n    \"currency\": \"AED\",\n    \"language\": \"en\",\n    \"customer_email\": \"test@payfort.com\",\n    \"signature\": \"fb466699104651adb8c3eace5a3d8ea8e2dbd4739330b7379a6ece4956bed14b\",\n    \"token_name\": \"7288fc8155014c57ad809d8e9574575e\",\n“sdk_token” : “Dwp78q3”\n\n
- }";
-
-// Define and Initialize HttpClient
-HttpClient httpClient = HttpClientBuilder.create().build();
-// Intialize HttpPOST with FORT Payment services URL
-HttpPost request = new HttpPost("https://sbpaymentservices.payfort.com/FortAPI/paymentApi");
-// Setup Http POST entity with JSON String
-StringEntity params = new StringEntity(jsonRequestString);
-// Setup request type as JSON
-request.addHeader("content-type", "application/json");
-request.setEntity(params);
-// Post request to FORT
-HttpResponse response = httpClient.execute(request);
-// Read response using StringBuilder
-StringBuilder sb = new StringBuilder();
-BufferedReader reader = new BufferedReader(new InputStreamReader(
-  response.getEntity().getContent()), 65728);
-String line = null;
-while ((line = reader.readLine()) != null) {
-sb.append(line);
-}
-// Print response
-System.out.println(sb.toString());
-
-```
-
-```shell
-{
-    "command": "PURCHASE",
-    "access_code": "{{access_code}}",
-    "merchant_identifier": "{{merchant_identifier}}",
-    "merchant_reference": "test-10052",
-    "amount": "20000",
-    "currency": "AED",
-    "language": "en",
-    "customer_email": "test@payfort.com",
-    "signature": "fb466699104651adb8c3eace5a3d8ea8e2dbd4739330b7379a6ece4956bed14b",
-    "token_name": "7288fc8155014c57ad809d8e9574575e",
-    "sdk_token" : “Dwp78q3”
-
-}
-
-
-```
 
 
 ATTRIBUTES     | Description
@@ -845,6 +703,7 @@ includes capturing payment card data, initializing the Amazon Payment
 Services Android SDK, submitting payment card data and processing a
 transaction.
 
+```
 <div class="center-column"></div> 
 <pre>
 
@@ -920,6 +779,7 @@ public class PayFortSdkSample extends Activity {
 
 }
 </pre>
+```
 
 ## Customizing the payment UI
 
@@ -962,7 +822,7 @@ Figure : Standard vs. Customized Mobile SDK Payment Page Design
 The following code was used to customize the way the Amount is
 displayed in the Standard Mobile SDK Payment Page:
 
-<div class="center-column"></div> 
+```<div class="center-column"></div> 
 <pre>
  < TextView
     android:id="@+id/amountTV"
@@ -973,11 +833,12 @@ displayed in the Standard Mobile SDK Payment Page:
     android:textColor="@color/colorBlack"
     android:textSize="@dimen/_13ssp"    app:layout_constraintTop_toBottomOf="@+id/appbarLayout />
 </pre>
+```
 
 The following code was used to customize the way the Amount is
 displayed in the Customized Mobile SDK Payment Page:
 
-<div class="center-column"></div> 
+```<div class="center-column"></div> 
 <pre>
 
 < LinearLayout
@@ -1006,6 +867,7 @@ displayed in the Customized Mobile SDK Payment Page:
         tools:text="10.00 USD" />
 < / LinearLayout > 
 </pre>
+```
 
 </br>
 
@@ -1068,17 +930,11 @@ app:errorTextAppearance | Reference     Ex: @style/customStyle | TextAppearance 
 app:boxBackgroundColor | Color     Ex : #fff123 | The color to use for the box's background color when in   filled box mode.If a non-stateful color resource is specified, default colors   will be used for the hover and disabled states. |
 
 
-
-
-
-
-<!-- table here -->
-
 **XML Usage**
 
 Card components
 
-<div class="center-column"></div> 
+```<div class="center-column"></div> 
 <pre>
 
 <!--CardNumber-->
@@ -1111,7 +967,7 @@ Card components
                 app:boxBackgroundShape="outline" />
 
 </pre>
-
+```
 ### Stage 3: Initiate the actual payment. 
 
 **PayfortPayButton**
@@ -1119,7 +975,7 @@ Card components
 Responsible for collecting card data from Card Components above and
 Submit Successful payment with simple Few steps also it's had the
 capability to do Direct Pay without needs for Card Components
-
+```
 <div class="center-column"></div> 
 <pre>
 <!--PayfortPayButton-->
@@ -1130,11 +986,12 @@ capability to do Direct Pay without needs for Card Components
         />
 
 </pre>
+```
 </br>
 
 **PayfortPayButton Methods**
 
-<div class="center-column"></div> 
+```<div class="center-column"></div> 
 <pre>
 /**
  * Responsible for Save token or not
@@ -1172,6 +1029,7 @@ fun setup(environment: String,
           payFortCallback: PayFortCallback?)
 
 </pre>
+```
 
 ### Sample Code
 
@@ -1179,7 +1037,7 @@ In this example we explain how to use PayfortPayButton with Card
 Components in the custom UI screen.
 
 **Kotlin**
-<div class="center-column"></div> 
+```<div class="center-column"></div> 
 <pre>
 //You Need to Create PayComponents Object that holds all Card Components
 val payComponents = PayComponents(etCardNumberView, cvvView = etCardCvv, etCardExpiry, holderNameView = cardHolderNameView)
@@ -1199,9 +1057,10 @@ var callback=  object : PayFortCallback {
 
 btnPay.setup(environment, fortRequest, payComponents, callback)
 </pre>
+```
 
 **Java**
-
+```
 <div class="center-column"></div> 
 <pre>
 //You Need to Create PayComponents Object that holds all Card Components
@@ -1226,7 +1085,7 @@ PayFortCallback callback = new PayFortCallback() {
     btnPay.setup(environment, fortRequest, payComponents, callback)
 
 </pre>
-
+```
 ## Using Direct Pay
 
 The Direct Pay feature enables Amazon Payment Services merchants to
@@ -1252,7 +1111,7 @@ DirectPay. This Method is required to pass card_security_code and
 token_name to FortRequest.
 
 **Kotlin**
-
+```
 <div class="center-column"></div> 
 <pre>
 private fun collectRequestMap(sdkToken: String): FortRequest {
@@ -1288,9 +1147,10 @@ btnPay.setup(environment, fortRequest, callback)
 
 </pre>
 </br>
+```
 
 **Java**
-
+```
 <div class="center-column"></div> 
 <pre>
 private FortRequest collectRequestMap(String sdkToken) {
@@ -1332,6 +1192,7 @@ PayFortCallback callback = new PayFortCallback() {
 
     btnPay.setup(environment, fortRequest, callback);
 </pre>
+```
 
 ## Amazon Payment Services Android SDK transaction feedback
 
@@ -1445,7 +1306,7 @@ actual payment card transaction.
 
 Fort SDK has a new method (validate) in FortSdk.class This method can
 validate FortRequest to check all parameters for validity.
-
+```
 <div class="center-column"></div> 
 <pre>
 /**
@@ -1461,11 +1322,12 @@ fun validate(context: Context,
              fortCallback: PayFortCallback)
 
 </pre>
+```
 
 **Example:**
 
 **Java**
-
+```
 <div class="center-column"></div> 
 <pre>
 
@@ -1487,12 +1349,13 @@ PayFortCallback callback = new PayFortCallback() {
 FortSdk fortSdk = FortSdk.getInstance();
     fortSdk.validate(this,environment,fortRequest,callback);
 </pre>
+```
 
 
 
 **Kotlin**
 
-<div class="center-column"></div> 
+```<div class="center-column"></div> 
 <pre>
 
 // you need to Create FortRequest via FortRequest.class
@@ -1511,6 +1374,7 @@ val fortSdk = FortSdk.getInstance()
 fortSdk.validate(this, environment, fortRequest, callback)
 
 </pre>
+```
 
 **[NOTE] When you make use of the Validate API call you still need
 to generate a mobile SDK token even though you are not processing a
@@ -1527,7 +1391,7 @@ the migration, follow these steps:
 
 2.  Remove old dependencies from Gradle file that related to old SDK 
 
-<div class="center-column"></div> 
+```<div class="center-column"></div> 
 <pre>
 dependencies {
     implementation  fileTree(include: ['*.jar'], dir: 'libs')
@@ -1545,17 +1409,19 @@ dependencies {
     api 'org.bouncycastle:bcprov-jdk16:1.46'
 }
 </pre>
+```
 
 3:  Check the installation steps in section 3
 
 4:  Make sure to sync new SDK in your Gradle File
 
 
-<div class="center-column"></div> 
+```<div class="center-column"></div> 
 <pre>
   **File \> Sync Project with Gradle Files**
   
 </pre>
+```
 
 
 5: For merchants that already use custom layout feature, they need to replace their custom layout xml files that related to previous SDK versions (< 2.0) and override it with new one.  
@@ -1576,7 +1442,7 @@ Below the difference between old SDK layout and new one:
 
 **Old imports**
 
-<div class="center-column"></div> 
+```<div class="center-column"></div> 
 <pre>
 import com.payfort.fort.android.sdk.base.FortSdk;
 import com.payfort.sdk.android.dependancies.commons.Constants.FORT_PARAMS;
@@ -1587,10 +1453,11 @@ import com.payfort.sdk.android.dependancies.base.FortInterfaces;
 import com.payfort.sdk.android.dependancies.models.FortRequest;
 
 </pre>
+```
 
 **New imports**
 
-<div class="center-column"></div> 
+```<div class="center-column"></div> 
 <pre>
 import com.payfort.fortpaymentsdk.constants.Constants.FORT_PARAMS;
 import com.payfort.fortpaymentsdk.FortSdk;
@@ -1600,6 +1467,7 @@ import com.payfort.fortpaymentsdk.callbacks.FortInterfaces;
 import com.payfort.fortpaymentsdk.domain.model.FortRequest;
   
 </pre>
+```
 </br>
 
 7:  Make Sure to enable ViewBinding in your project
@@ -1608,7 +1476,7 @@ import com.payfort.fortpaymentsdk.domain.model.FortRequest;
  to true in the module-level build.gradle file, as shown in the
  following example:
 
-<div class="center-column"></div> 
+```<div class="center-column"></div> 
 <pre>
 android {
     ...
@@ -1618,6 +1486,7 @@ android {
 }
 
 </pre>
+```
 </br>
 
 
@@ -1630,7 +1499,7 @@ android {
  Java 8 language features (either in its source code or through
  dependencies), update the module's build.gradle file, as shown below:
 
-<div class="center-column"></div> 
+```<div class="center-column"></div> 
 <pre>
 android {
     ...
@@ -1646,7 +1515,8 @@ android {
         jvmTarget = "1.8"
     }
 }
-</pre>
+</pre> </div>
+```
 
 
 ## Appendix: About the Software
