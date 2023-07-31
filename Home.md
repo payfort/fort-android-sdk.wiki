@@ -134,7 +134,7 @@ allprojects {
 
 Add the Add fortSDK to your build.gradle dependencies using this code:
 
-```<div class="center-column"></div> 
+```
 
 apply plugin: 'com.android.application' 
 android { ... } 
@@ -152,7 +152,7 @@ dependencies {
 You need to set the following two permission so that the Android mobile
 SDK works properly:
 
-```<div class="center-column"></div> 
+```
 
 < uses-permission android:name="android.permission.INTERNET" />
 < uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -422,7 +422,7 @@ the Amazon Payment Services Android mobile SDK.
 Define and initialize an instance of the FortCallBackManager in your
 activity as follows:
 
-```<div class="center-column"></div> 
+```
 
 private FortCallBackManager fortCallback= null;
 @Override
@@ -440,7 +440,7 @@ protected void onCreate(Bundle savedInstanceState) {
 You need to add the following statement to the onActivityResult function
 as follows:
 
-```<div class="center-column"></div> 
+```
 
 @Override protected void onActivityResult(int requestCode, int resultCode, Intent  data){  
 super.onActivityResult(requestCode, resultCode,  data); fortCallback.onActivityResult(requestCode,resultCode,data);
@@ -454,7 +454,7 @@ super.onActivityResult(requestCode, resultCode,  data); fortCallback.onActivityR
 The below code registers a new callback for a new request. The
 registerCallBack requires the following inputs:
 
-```<div class="center-column"></div> 
+```
 
 public void registerCallback(
         Activity context, final FortRequest fortRequest, String
@@ -480,7 +480,7 @@ Parameter     | Description
 The Java model/ bean of the Android Mobile SDK request is as follows:
 
 ```
-<div class="center-column"></div> 
+
 
 public class FortRequest implements Serializable {
     private Map<String, Object> requestMap;
@@ -516,7 +516,7 @@ public class FortRequest implements Serializable {
 
 
 ```
-<div class="center-column"></div> 
+
 
 private Map<String, Object> collectRequestMap(String sdkToken) {
         Map<String, Object> requestMap = new HashMap<>();
@@ -541,7 +541,7 @@ and handle the callback methods upon your business flow:
 
 Example for register callback:
 
-```<div class="center-column"></div> 
+```
 
 FortSdk.getInstance().registerCallback(this,fortRequest,5,fortCallback, showLoading,new
     FortInterfaces.OnTnxProcessed() {
@@ -568,7 +568,7 @@ Please make sure to use the following Android SDK function to generate
 the device_id parameter value that must be used for creating the
 sdk_token from your business security server:
 
-``` <div class="center-column"></div> 
+``` 
  
   **String device_id = FortSdk.getDeviceId(this);**
   
@@ -704,7 +704,7 @@ Services Android SDK, submitting payment card data and processing a
 transaction.
 
 ```
-<div class="center-column"></div> 
+
 
 
 public class PayFortSdkSample extends Activity {
@@ -822,7 +822,7 @@ Figure : Standard vs. Customized Mobile SDK Payment Page Design
 The following code was used to customize the way the Amount is
 displayed in the Standard Mobile SDK Payment Page:
 
-```<div class="center-column"></div> 
+```
 
  < TextView
     android:id="@+id/amountTV"
@@ -838,7 +838,7 @@ displayed in the Standard Mobile SDK Payment Page:
 The following code was used to customize the way the Amount is
 displayed in the Customized Mobile SDK Payment Page:
 
-```<div class="center-column"></div> 
+```
 
 
 < LinearLayout
@@ -934,7 +934,7 @@ app:boxBackgroundColor | Color     Ex : #fff123 | The color to use for the box's
 
 Card components
 
-```<div class="center-column"></div> 
+```
 
 
 <!--CardNumber-->
@@ -976,7 +976,7 @@ Responsible for collecting card data from Card Components above and
 Submit Successful payment with simple Few steps also it's had the
 capability to do Direct Pay without needs for Card Components
 ```
-<div class="center-column"></div> 
+
 
 <!--PayfortPayButton-->
     < com.payfort.fortpaymentsdk.views.PayfortPayButton
@@ -991,7 +991,7 @@ capability to do Direct Pay without needs for Card Components
 
 **PayfortPayButton Methods**
 
-```<div class="center-column"></div> 
+```
 
 /**
  * Responsible for Save token or not
@@ -1037,7 +1037,7 @@ In this example we explain how to use PayfortPayButton with Card
 Components in the custom UI screen.
 
 **Kotlin**
-```<div class="center-column"></div> 
+```
 
 //You Need to Create PayComponents Object that holds all Card Components
 val payComponents = PayComponents(etCardNumberView, cvvView = etCardCvv, etCardExpiry, holderNameView = cardHolderNameView)
@@ -1061,7 +1061,7 @@ btnPay.setup(environment, fortRequest, payComponents, callback)
 
 **Java**
 ```
-<div class="center-column"></div> 
+
 
 //You Need to Create PayComponents Object that holds all Card Components
 PayComponents payComponents = new PayComponents(etCardNumberView,  etCardCvv, etCardExpiry,  cardHolderNameView);
@@ -1112,7 +1112,7 @@ token_name to FortRequest.
 
 **Kotlin**
 ```
-<div class="center-column"></div> 
+
 
 private fun collectRequestMap(sdkToken: String): FortRequest {
     val fortRequest = FortRequest()
@@ -1151,7 +1151,7 @@ btnPay.setup(environment, fortRequest, callback)
 
 **Java**
 ```
-<div class="center-column"></div> 
+
 
 private FortRequest collectRequestMap(String sdkToken) {
     FortRequest fortRequest= new FortRequest();
@@ -1307,7 +1307,7 @@ actual payment card transaction.
 Fort SDK has a new method (validate) in FortSdk.class This method can
 validate FortRequest to check all parameters for validity.
 ```
-<div class="center-column"></div> 
+
 
 /**
  * Responsible for Validating FortRequest
@@ -1328,7 +1328,7 @@ fun validate(context: Context,
 
 **Java**
 ```
-<div class="center-column"></div> 
+
 
 
 // you need to Create FortRequest via FortRequest.class
@@ -1355,7 +1355,7 @@ FortSdk fortSdk = FortSdk.getInstance();
 
 **Kotlin**
 
-```<div class="center-column"></div> 
+```
 
 
 // you need to Create FortRequest via FortRequest.class
@@ -1391,7 +1391,7 @@ the migration, follow these steps:
 
 2.  Remove old dependencies from Gradle file that related to old SDK 
 
-```<div class="center-column"></div> 
+```
 
 dependencies {
     implementation  fileTree(include: ['*.jar'], dir: 'libs')
@@ -1416,7 +1416,7 @@ dependencies {
 4:  Make sure to sync new SDK in your Gradle File
 
 
-```<div class="center-column"></div> 
+```
 
   **File \> Sync Project with Gradle Files**
   
@@ -1442,7 +1442,7 @@ Below the difference between old SDK layout and new one:
 
 **Old imports**
 
-```<div class="center-column"></div> 
+```
 
 import com.payfort.fort.android.sdk.base.FortSdk;
 import com.payfort.sdk.android.dependancies.commons.Constants.FORT_PARAMS;
@@ -1457,7 +1457,7 @@ import com.payfort.sdk.android.dependancies.models.FortRequest;
 
 **New imports**
 
-```<div class="center-column"></div> 
+```
 
 import com.payfort.fortpaymentsdk.constants.Constants.FORT_PARAMS;
 import com.payfort.fortpaymentsdk.FortSdk;
@@ -1476,7 +1476,7 @@ import com.payfort.fortpaymentsdk.domain.model.FortRequest;
  to true in the module-level build.gradle file, as shown in the
  following example:
 
-```<div class="center-column"></div> 
+```
 
 android {
     ...
@@ -1499,7 +1499,7 @@ android {
  Java 8 language features (either in its source code or through
  dependencies), update the module's build.gradle file, as shown below:
 
-```<div class="center-column"></div> 
+```
 
 android {
     ...
